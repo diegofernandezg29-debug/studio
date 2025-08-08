@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Circle, useMap, useMapEvents } from 'react-leaflet';
-import type { Property, PropertyFilters } from '@/types';
-import { Button } from '@/components/ui/button';
-import { Home, Building, LandPlot } from 'lucide-react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import type { Property, PropertyFilters } from '@/types';
+import { Home, Building, LandPlot } from 'lucide-react';
 import ReactDOMServer from 'react-dom/server';
+import { Button } from '@/components/ui/button';
+
 
 const propertyIcons = {
   House: <Home className="h-5 w-5 text-white" />,
@@ -35,29 +36,23 @@ const createCustomIcon = (type: Property['type'], selected: boolean) => {
   });
 };
 
-function MapEvents({ onSetFilterCenter, onSetNewPropertyLocation }: {
-  onSetFilterCenter: (center: { lat: number; lng: number; }) => void;
-  onSetNewPropertyLocation: (location: { lat: number; lng: number; }) => void;
-}) {
-  useMapEvents({
-    click(e) {
-      onSetNewPropertyLocation(e.latlng);
-    },
-    contextmenu(e) {
-      e.originalEvent.preventDefault();
-      onSetFilterCenter(e.latlng);
-    },
-  });
-  return null;
-}
+const createPopupContent = (property: Property) => {
+  const container = document.createElement('div');
+  container.className = "p-2 space-y-1";
+  container.innerHTML = `
+    <h3 class="font-bold text-md text-foreground">${property.type}</h3>
+    <p class="text-sm text-muted-foreground">Price: $${property.price.toLocaleString()}</p>
+    <p class="text-sm text-muted-foreground">Area: ${property.area} m²</p>
+    <p class="text-sm text-muted-foreground">Age: ${property.age} years</p>
+  `;
+  const button = document.createElement('button');
+  button.className = "mt-2 text-sm text-white bg-primary p-2 rounded-md hover:bg-primary/90";
+  button.innerText = 'View on Google Maps';
+  button.onclick = () => window.open(`https://www.google.com/maps/search/?api=1&query=${property.location.lat},${property.location.lng}`, '_blank');
+  container.appendChild(button);
+  return container;
+};
 
-function ChangeView({ center, zoom }: { center: L.LatLngExpression, zoom: number }) {
-  const map = useMap();
-  React.useEffect(() => {
-    map.setView(center, zoom);
-  }, [map, center, zoom]);
-  return null;
-}
 
 export default function MapComponent({
   properties,
@@ -74,83 +69,87 @@ export default function MapComponent({
   onSetFilterCenter: (center: { lat: number; lng: number }) => void;
   onSetNewPropertyLocation: (location: { lat: number; lng: number }) => void;
 }) {
-  const selectedProperty = properties.find(p => p.id === selectedPropertyId);
-  const center: L.LatLngExpression = selectedProperty?.location || { lat: -31.4173, lng: -64.1837 };
-  const zoom = selectedProperty ? 15 : 13;
+  const mapRef = React.useRef<L.Map | null>(null);
+  const mapContainerRef = React.useRef<HTMLDivElement>(null);
+  const markersRef = React.useRef<L.Marker[]>([]);
+  const circleRef = React.useRef<L.Circle | null>(null);
 
-  const [isMounted, setIsMounted] = React.useState(false);
   React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (mapRef.current || !mapContainerRef.current) return;
 
-  if (!isMounted) {
-    return null;
-  }
+    mapRef.current = L.map(mapContainerRef.current).setView([-31.4173, -64.1837], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(mapRef.current);
+
+    mapRef.current.on('click', (e) => {
+      onSetNewPropertyLocation(e.latlng);
+    });
+
+    mapRef.current.on('contextmenu', (e) => {
+      e.originalEvent.preventDefault();
+      onSetFilterCenter(e.latlng);
+    });
+
+  }, [onSetFilterCenter, onSetNewPropertyLocation]);
+
+  React.useEffect(() => {
+    if (!mapRef.current) return;
+
+    // Clear existing markers
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
+    // Add new markers
+    properties.forEach(property => {
+      const icon = createCustomIcon(property.type, selectedPropertyId === property.id);
+      const marker = L.marker(property.location, { icon }).addTo(mapRef.current!);
+      
+      const popupContent = createPopupContent(property);
+      marker.bindPopup(popupContent);
+      
+      marker.on('click', () => {
+        onSelectProperty(property.id);
+      });
+      markersRef.current.push(marker);
+    });
+  }, [properties, selectedPropertyId, onSelectProperty]);
   
-  return (
-      <MapContainer
-        center={center}
-        zoom={zoom}
-        style={{ height: '100%', width: '100%' }}
-      >
-        <ChangeView center={center} zoom={zoom} />
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <MapEvents 
-          onSetFilterCenter={onSetFilterCenter}
-          onSetNewPropertyLocation={onSetNewPropertyLocation}
-        />
-        
-        {properties.map((property) => (
-          <Marker
-            key={property.id}
-            position={property.location}
-            icon={createCustomIcon(property.type, selectedPropertyId === property.id)}
-            eventHandlers={{
-              click: () => {
-                onSelectProperty(property.id);
-              },
-            }}
-          >
-            {selectedPropertyId !== property.id && (
-              <Popup>
-                 <div className="p-2 space-y-1">
-                  <h3 className="font-bold text-md text-foreground">{property.type}</h3>
-                  <p className="text-sm text-muted-foreground">Price: ${property.price.toLocaleString()}</p>
-                  <p className="text-sm text-muted-foreground">Area: {property.area} m²</p>
-                  <p className="text-sm text-muted-foreground">Age: {property.age} years</p>
-                  <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${property.location.lat},${property.location.lng}`, '_blank')}>
-                    View on Google Maps
-                  </Button>
-                </div>
-              </Popup>
-            )}
-          </Marker>
-        ))}
+  React.useEffect(() => {
+    if (!mapRef.current) return;
 
-        {selectedProperty && (
-          <Popup position={selectedProperty.location} >
-            <div className="p-2 space-y-1">
-              <h3 className="font-bold text-md text-foreground">{selectedProperty.type}</h3>
-              <p className="text-sm text-muted-foreground">Price: ${selectedProperty.price.toLocaleString()}</p>
-              <p className="text-sm text-muted-foreground">Area: {selectedProperty.area} m²</p>
-              <p className="text-sm text-muted-foreground">Age: {selectedProperty.age} years</p>
-              <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${selectedProperty.location.lat},${selectedProperty.location.lng}`, '_blank')}>
-                View on Google Maps
-              </Button>
-            </div>
-          </Popup>
-        )}
+    const selectedProperty = properties.find(p => p.id === selectedPropertyId);
+    if(selectedProperty) {
+      mapRef.current.setView(selectedProperty.location, 15);
+      const marker = markersRef.current.find(m => (m.getLatLng().lat === selectedProperty.location.lat && m.getLatLng().lng === selectedProperty.location.lng));
+      marker?.openPopup();
+    } else {
+        if(properties.length > 0) {
+            // If no property is selected, fit bounds to all properties
+            const bounds = L.latLngBounds(properties.map(p => p.location));
+            mapRef.current.fitBounds(bounds, { padding: [50, 50] });
+        }
+    }
+  }, [selectedPropertyId, properties]);
 
-        {filters.center && (
-          <Circle
-              center={filters.center}
-              radius={filters.radius}
-              pathOptions={{ color: '#FFB74D', fillColor: '#FFB74D', fillOpacity: 0.15, weight: 2 }}
-          />
-        )}
-      </MapContainer>
-  );
+
+  React.useEffect(() => {
+    if (!mapRef.current) return;
+    if (circleRef.current) {
+      circleRef.current.remove();
+      circleRef.current = null;
+    }
+    if (filters.center) {
+      circleRef.current = L.circle(filters.center, {
+        radius: filters.radius,
+        color: '#FFB74D',
+        fillColor: '#FFB74D',
+        fillOpacity: 0.15,
+        weight: 2,
+      }).addTo(mapRef.current);
+    }
+  }, [filters]);
+
+  return <div ref={mapContainerRef} style={{ height: '100%', width: '100%' }} />;
 }
