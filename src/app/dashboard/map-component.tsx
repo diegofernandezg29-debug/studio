@@ -74,9 +74,10 @@ export default function MapComponent({
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(mapRef.current);
 
-    mapRef.current.on('click', (e) => {
-      onSetNewPropertyLocation(e.latlng);
-    });
+    // Clicking on map to add property is now disabled
+    // mapRef.current.on('click', (e) => {
+    //   onSetNewPropertyLocation(e.latlng);
+    // });
 
     return () => {
         if(mapRef.current){
@@ -85,7 +86,7 @@ export default function MapComponent({
         }
     }
 
-  }, [onSetNewPropertyLocation]);
+  }, []);
 
   React.useEffect(() => {
     if (!mapRef.current) return;
@@ -109,7 +110,8 @@ export default function MapComponent({
         const marker = L.marker(property.location, { icon }).addTo(map);
         const popupContent = createPopupContent(property);
         marker.bindPopup(popupContent);
-        marker.on('click', () => {
+        marker.on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
           onSelectProperty(property.id);
         });
         newMarkers.set(property.id, marker);
