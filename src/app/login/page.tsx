@@ -50,8 +50,8 @@ export default function LoginPage() {
           </form>
         </CardContent>
       </Card>
-      <p className="text-xs text-muted-foreground mt-4">
-        This is a demo. Use password: <span className="font-mono">password123</span>
+      <p className="text-sm text-muted-foreground mt-4">
+        This is a demo. Use password: <span className="font-mono font-semibold">password123</span>
       </p>
     </main>
   );
