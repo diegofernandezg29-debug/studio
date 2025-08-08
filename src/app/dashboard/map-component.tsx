@@ -85,10 +85,7 @@ export default function MapComponent({
 
   const center: L.LatLngExpression = selectedProperty?.location || { lat: -31.4173, lng: -64.1837 };
 
-  // By wrapping the MapContainer in a Fragment with a key, we force React to re-mount the component
-  // when the key changes, which prevents the "Map container is already initialized" error in strict mode.
   return (
-    <React.Fragment key={Math.random()}>
       <MapContainer
         center={center}
         zoom={13}
@@ -153,6 +150,5 @@ export default function MapComponent({
           />
         )}
       </MapContainer>
-    </React.Fragment>
   );
 }

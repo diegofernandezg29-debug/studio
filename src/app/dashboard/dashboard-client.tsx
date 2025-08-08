@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import {
   Building,
   Home,
@@ -36,8 +37,9 @@ import { Slider } from "@/components/ui/slider";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 
-import MapComponent from "./map-component";
+// import MapComponent from "./map-component"; // We will import this dynamically
 import { AddPropertyDialog } from "./add-property-dialog";
 import { AIExplanationDialog } from "./ai-explanation-dialog";
 import { Logo } from "@/components/icons";
@@ -57,6 +59,11 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
   const [newPropertyLocation, setNewPropertyLocation] = React.useState<{ lat: number; lng: number } | null>(null);
   const [isAddPropertyDialogOpen, setIsAddPropertyDialogOpen] = React.useState(false);
   
+  const MapComponent = React.useMemo(() => dynamic(() => import('./map-component'), {
+    loading: () => <Skeleton className="h-full w-full" />,
+    ssr: false
+  }), []);
+
   const filteredProperties = React.useMemo(() => {
     return properties.filter((p) => {
       const typeMatch = filters.type === "All" || p.type === filters.type;
