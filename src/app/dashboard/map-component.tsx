@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from 'react';
-import { Map, AdvancedMarker, Pin, InfoWindow, useMap, Circle } from '@vis.gl/react-google-maps';
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap, useMapEvents } from 'react-leaflet';
 import type { Property, PropertyFilters } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Home, Building, LandPlot } from 'lucide-react';
+import L from 'leaflet';
+import ReactDOMServer from 'react-dom/server';
 
 const propertyIcons = {
   House: <Home className="h-5 w-5 text-white" />,
@@ -16,6 +18,44 @@ const propertyColors = {
   House: '#ea580c',
   Apartment: '#2563eb',
   Lot: '#16a34a',
+};
+
+const createCustomIcon = (type: Property['type'], selected: boolean) => {
+  const iconHtml = ReactDOMServer.renderToString(
+    <div className={`p-2 rounded-full shadow-lg`} style={{ backgroundColor: propertyColors[type], border: selected ? '2px solid #FFB74D' : 'none' }}>
+      {propertyIcons[type]}
+    </div>
+  );
+  return L.divIcon({
+    html: iconHtml,
+    className: 'bg-transparent border-none',
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32],
+  });
+};
+
+function MapEvents({ onSetFilterCenter, onSetNewPropertyLocation }: {
+  onSetFilterCenter: (center: { lat: number; lng: number; }) => void;
+  onSetNewPropertyLocation: (location: { lat: number; lng: number; }) => void;
+}) {
+  useMapEvents({
+    click(e) {
+      onSetNewPropertyLocation(e.latlng);
+    },
+    contextmenu(e) {
+      onSetFilterCenter(e.latlng);
+    },
+  });
+  return null;
+}
+
+function ChangeView({ center, zoom }: { center: {lat: number, lng: number}, zoom: number }) {
+  const map = useMap();
+  React.useEffect(() => {
+    map.setView(center, zoom);
+  }, [map, center, zoom]);
+  return null;
 }
 
 export default function MapComponent({
@@ -33,59 +73,62 @@ export default function MapComponent({
   onSetFilterCenter: (center: { lat: number; lng: number }) => void;
   onSetNewPropertyLocation: (location: { lat: number; lng: number }) => void;
 }) {
-  const map = useMap();
   const selectedProperty = properties.find(p => p.id === selectedPropertyId);
+  const mapRef = React.useRef<L.Map>(null);
 
   React.useEffect(() => {
-    if (map && selectedProperty) {
-      map.panTo(selectedProperty.location);
+    if (mapRef.current && selectedProperty) {
+      mapRef.current.panTo(selectedProperty.location);
     }
-  }, [map, selectedProperty]);
+  }, [selectedProperty]);
 
-  const handleMapRightClick = (event: google.maps.MapMouseEvent) => {
-    if (event.latLng) {
-      onSetFilterCenter({ lat: event.latLng.lat(), lng: event.latLng.lng() });
-    }
-  };
-  
-  const handleMapClick = (event: google.maps.MapMouseEvent) => {
-    if (event.latLng) {
-      onSetNewPropertyLocation({ lat: event.latLng.lat(), lng: event.latLng.lng() });
-    }
-  };
+  const center: L.LatLngExpression = selectedProperty?.location || { lat: -31.4173, lng: -64.1837 };
 
   return (
-    <Map
-      defaultCenter={{ lat: -31.4173, lng: -64.1837 }}
-      defaultZoom={13}
-      gestureHandling={'greedy'}
-      disableDefaultUI={true}
-      mapId="tasador-map"
-      className="w-full h-full"
-      onRightClick={handleMapRightClick}
-      onClick={handleMapClick}
+    <MapContainer
+      center={center}
+      zoom={13}
+      style={{ height: '100%', width: '100%' }}
+      whenCreated={mapInstance => { mapRef.current = mapInstance }}
     >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <MapEvents 
+        onSetFilterCenter={onSetFilterCenter}
+        onSetNewPropertyLocation={onSetNewPropertyLocation}
+      />
+      
       {properties.map((property) => (
-        <AdvancedMarker
+        <Marker
           key={property.id}
           position={property.location}
-          onClick={() => onSelectProperty(property.id)}
+          icon={createCustomIcon(property.type, selectedPropertyId === property.id)}
+          eventHandlers={{
+            click: () => {
+              onSelectProperty(property.id);
+            },
+          }}
         >
-          <Pin
-            background={propertyColors[property.type]}
-            borderColor={selectedPropertyId === property.id ? '#FFB74D' : propertyColors[property.type]}
-            glyph={propertyIcons[property.type]}
-            scale={selectedPropertyId === property.id ? 1.2 : 1}
-          />
-        </AdvancedMarker>
+          {selectedPropertyId !== property.id && (
+            <Popup>
+               <div className="p-2 space-y-1">
+                <h3 className="font-bold text-md text-foreground">{property.type}</h3>
+                <p className="text-sm text-muted-foreground">Price: ${property.price.toLocaleString()}</p>
+                <p className="text-sm text-muted-foreground">Area: {property.area} m²</p>
+                <p className="text-sm text-muted-foreground">Age: {property.age} years</p>
+                <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${property.location.lat},${property.location.lng}`, '_blank')}>
+                  View on Google Maps
+                </Button>
+              </div>
+            </Popup>
+          )}
+        </Marker>
       ))}
 
       {selectedProperty && (
-        <InfoWindow
-          position={selectedProperty.location}
-          onCloseClick={() => onSelectProperty(null)}
-          minWidth={200}
-        >
+        <Popup position={selectedProperty.location} >
           <div className="p-2 space-y-1">
             <h3 className="font-bold text-md text-foreground">{selectedProperty.type}</h3>
             <p className="text-sm text-muted-foreground">Price: ${selectedProperty.price.toLocaleString()}</p>
@@ -95,20 +138,16 @@ export default function MapComponent({
               View on Google Maps
             </Button>
           </div>
-        </InfoWindow>
+        </Popup>
       )}
 
       {filters.center && (
         <Circle
             center={filters.center}
             radius={filters.radius}
-            strokeColor="#FFB74D"
-            strokeOpacity={0.8}
-            strokeWeight={2}
-            fillColor="#FFB74D"
-            fillOpacity={0.15}
+            pathOptions={{ color: '#FFB74D', fillColor: '#FFB74D', fillOpacity: 0.15, weight: 2 }}
         />
       )}
-    </Map>
+    </MapContainer>
   );
 }

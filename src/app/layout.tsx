@@ -1,17 +1,13 @@
 import type {Metadata} from 'next';
-import { APIProvider } from '@vis.gl/react-google-maps';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
+import ClientProviders from './client-providers';
 
 export const metadata: Metadata = {
   title: 'Tasador CPCISJ',
   description: 'Property valuation tool for CPCISJ',
 };
-
-// IMPORTANT: Replace with your actual Google Maps API key.
-// In a real application, this should be stored in environment variables.
-const GOOGLE_MAPS_API_KEY = "";
 
 export default function RootLayout({
   children,
@@ -24,11 +20,14 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossOrigin=""/>
       </head>
       <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans")}>
-        <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
+        <ClientProviders>
           {children}
-        </APIProvider>
+        </ClientProviders>
         <Toaster />
       </body>
     </html>
