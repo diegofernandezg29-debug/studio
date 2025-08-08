@@ -44,6 +44,7 @@ function MapEvents({ onSetFilterCenter, onSetNewPropertyLocation }: {
       onSetNewPropertyLocation(e.latlng);
     },
     contextmenu(e) {
+      e.originalEvent.preventDefault();
       onSetFilterCenter(e.latlng);
     },
   });
@@ -84,70 +85,74 @@ export default function MapComponent({
 
   const center: L.LatLngExpression = selectedProperty?.location || { lat: -31.4173, lng: -64.1837 };
 
+  // By wrapping the MapContainer in a Fragment with a key, we force React to re-mount the component
+  // when the key changes, which prevents the "Map container is already initialized" error in strict mode.
   return (
-    <MapContainer
-      center={center}
-      zoom={13}
-      style={{ height: '100%', width: '100%' }}
-      whenCreated={mapInstance => { mapRef.current = mapInstance }}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <MapEvents 
-        onSetFilterCenter={onSetFilterCenter}
-        onSetNewPropertyLocation={onSetNewPropertyLocation}
-      />
-      
-      {properties.map((property) => (
-        <Marker
-          key={property.id}
-          position={property.location}
-          icon={createCustomIcon(property.type, selectedPropertyId === property.id)}
-          eventHandlers={{
-            click: () => {
-              onSelectProperty(property.id);
-            },
-          }}
-        >
-          {selectedPropertyId !== property.id && (
-            <Popup>
-               <div className="p-2 space-y-1">
-                <h3 className="font-bold text-md text-foreground">{property.type}</h3>
-                <p className="text-sm text-muted-foreground">Price: ${property.price.toLocaleString()}</p>
-                <p className="text-sm text-muted-foreground">Area: {property.area} m²</p>
-                <p className="text-sm text-muted-foreground">Age: {property.age} years</p>
-                <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${property.location.lat},${property.location.lng}`, '_blank')}>
-                  View on Google Maps
-                </Button>
-              </div>
-            </Popup>
-          )}
-        </Marker>
-      ))}
-
-      {selectedProperty && (
-        <Popup position={selectedProperty.location} >
-          <div className="p-2 space-y-1">
-            <h3 className="font-bold text-md text-foreground">{selectedProperty.type}</h3>
-            <p className="text-sm text-muted-foreground">Price: ${selectedProperty.price.toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">Area: {selectedProperty.area} m²</p>
-            <p className="text-sm text-muted-foreground">Age: {selectedProperty.age} years</p>
-            <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${selectedProperty.location.lat},${selectedProperty.location.lng}`, '_blank')}>
-              View on Google Maps
-            </Button>
-          </div>
-        </Popup>
-      )}
-
-      {filters.center && (
-        <Circle
-            center={filters.center}
-            radius={filters.radius}
-            pathOptions={{ color: '#FFB74D', fillColor: '#FFB74D', fillOpacity: 0.15, weight: 2 }}
+    <React.Fragment key={Math.random()}>
+      <MapContainer
+        center={center}
+        zoom={13}
+        style={{ height: '100%', width: '100%' }}
+        ref={mapRef}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-      )}
-    </MapContainer>
+        <MapEvents 
+          onSetFilterCenter={onSetFilterCenter}
+          onSetNewPropertyLocation={onSetNewPropertyLocation}
+        />
+        
+        {properties.map((property) => (
+          <Marker
+            key={property.id}
+            position={property.location}
+            icon={createCustomIcon(property.type, selectedPropertyId === property.id)}
+            eventHandlers={{
+              click: () => {
+                onSelectProperty(property.id);
+              },
+            }}
+          >
+            {selectedPropertyId !== property.id && (
+              <Popup>
+                 <div className="p-2 space-y-1">
+                  <h3 className="font-bold text-md text-foreground">{property.type}</h3>
+                  <p className="text-sm text-muted-foreground">Price: ${property.price.toLocaleString()}</p>
+                  <p className="text-sm text-muted-foreground">Area: {property.area} m²</p>
+                  <p className="text-sm text-muted-foreground">Age: {property.age} years</p>
+                  <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${property.location.lat},${property.location.lng}`, '_blank')}>
+                    View on Google Maps
+                  </Button>
+                </div>
+              </Popup>
+            )}
+          </Marker>
+        ))}
+
+        {selectedProperty && (
+          <Popup position={selectedProperty.location} >
+            <div className="p-2 space-y-1">
+              <h3 className="font-bold text-md text-foreground">{selectedProperty.type}</h3>
+              <p className="text-sm text-muted-foreground">Price: ${selectedProperty.price.toLocaleString()}</p>
+              <p className="text-sm text-muted-foreground">Area: {selectedProperty.area} m²</p>
+              <p className="text-sm text-muted-foreground">Age: {selectedProperty.age} years</p>
+              <Button size="sm" className="mt-2" onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${selectedProperty.location.lat},${selectedProperty.location.lng}`, '_blank')}>
+                View on Google Maps
+              </Button>
+            </div>
+          </Popup>
+        )}
+
+        {filters.center && (
+          <Circle
+              center={filters.center}
+              radius={filters.radius}
+              pathOptions={{ color: '#FFB74D', fillColor: '#FFB74D', fillOpacity: 0.15, weight: 2 }}
+          />
+        )}
+      </MapContainer>
+    </React.Fragment>
   );
 }
