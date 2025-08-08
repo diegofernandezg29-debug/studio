@@ -42,11 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AddPropertyDialog } from "./add-property-dialog";
 import { AIExplanationDialog } from "./ai-explanation-dialog";
 import { Logo } from "@/components/icons";
-
-const MapComponent = dynamic(() => import('./map-component'), {
-  loading: () => <Skeleton className="h-full w-full" />,
-  ssr: false
-});
+import MapComponent from './map-component';
 
 const propertyIcons = {
   House: Home,
