@@ -78,6 +78,15 @@ export default function MapComponent({
   const center: L.LatLngExpression = selectedProperty?.location || { lat: -31.4173, lng: -64.1837 };
   const zoom = selectedProperty ? 15 : 13;
 
+  const [isMounted, setIsMounted] = React.useState(false);
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+  
   return (
       <MapContainer
         center={center}
