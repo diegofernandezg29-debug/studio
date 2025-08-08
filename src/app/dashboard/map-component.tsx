@@ -51,7 +51,7 @@ function MapEvents({ onSetFilterCenter, onSetNewPropertyLocation }: {
   return null;
 }
 
-function ChangeView({ center, zoom }: { center: {lat: number, lng: number}, zoom: number }) {
+function ChangeView({ center, zoom }: { center: L.LatLngExpression, zoom: number }) {
   const map = useMap();
   React.useEffect(() => {
     map.setView(center, zoom);
@@ -75,23 +75,16 @@ export default function MapComponent({
   onSetNewPropertyLocation: (location: { lat: number; lng: number }) => void;
 }) {
   const selectedProperty = properties.find(p => p.id === selectedPropertyId);
-  const mapRef = React.useRef<L.Map>(null);
-
-  React.useEffect(() => {
-    if (mapRef.current && selectedProperty) {
-      mapRef.current.panTo(selectedProperty.location);
-    }
-  }, [selectedProperty]);
-
   const center: L.LatLngExpression = selectedProperty?.location || { lat: -31.4173, lng: -64.1837 };
+  const zoom = selectedProperty ? 15 : 13;
 
   return (
       <MapContainer
         center={center}
-        zoom={13}
+        zoom={zoom}
         style={{ height: '100%', width: '100%' }}
-        ref={mapRef}
       >
+        <ChangeView center={center} zoom={zoom} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
