@@ -9,9 +9,3 @@ export type Property = {
   age: number; // in years
   price: number; // in USD
 };
-
-export type PropertyFilters = {
-  type: 'All' | Property['type'];
-  radius: number; // in meters
-  center: { lat: number; lng: number } | null;
-};

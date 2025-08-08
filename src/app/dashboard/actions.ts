@@ -1,7 +1,6 @@
 'use server'
 
 import { z } from 'zod';
-import { explainAveragePriceAlgorithm as explainAlgorithm } from '@/ai/flows/explain-average-price';
 import type { Property } from '@/types';
 import { addProperty as dbAddProperty } from './data';
 
@@ -11,9 +10,9 @@ const addPropertySchema = z.object({
     lng: z.number(),
   }),
   type: z.enum(['Apartment', 'House', 'Lot']),
-  area: z.coerce.number().positive('Area must be positive'),
-  age: z.coerce.number().min(0, 'Age cannot be negative'),
-  price: z.coerce.number().positive('Price must be positive'),
+  area: z.coerce.number().positive('La superficie debe ser un número positivo.'),
+  age: z.coerce.number().min(0, 'La antigüedad no puede ser negativa.'),
+  price: z.coerce.number().positive('El precio debe ser un número positivo.'),
 });
 
 export async function addProperty(data: unknown) {
@@ -25,19 +24,7 @@ export async function addProperty(data: unknown) {
 
   const newProperty: Omit<Property, 'id'> = validationResult.data;
   
-  // In a real app, you would save this to Firebase Firestore
-  // For this demo, we'll add it to our in-memory data
   const addedProperty = dbAddProperty(newProperty);
 
   return { success: true, property: addedProperty };
-}
-
-export async function explainAveragePriceAlgorithm(filterRadius: number, propertyType: string) {
-  try {
-    const result = await explainAlgorithm({ filterRadius, propertyType });
-    return { success: true, explanation: result.explanation };
-  } catch (error) {
-    console.error('Error getting AI explanation:', error);
-    return { success: false, error: 'Failed to get explanation from AI.' };
-  }
 }

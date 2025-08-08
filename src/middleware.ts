@@ -6,13 +6,12 @@ export function middleware(request: NextRequest) {
 
   const isLoginPage = request.nextUrl.pathname.startsWith('/login')
   const isDashboardPage = request.nextUrl.pathname.startsWith('/dashboard')
-  const isHomePage = request.nextUrl.pathname === '/'
-
-  if (isHomePage) {
+  
+  if (request.nextUrl.pathname === '/') {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
-  if (!session && isDashboardPage) {
+  if (!session && request.nextUrl.pathname !== '/login') {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
