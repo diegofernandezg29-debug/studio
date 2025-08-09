@@ -65,19 +65,28 @@ export default function MapComponent({
   React.useEffect(() => {
     if (mapRef.current || !mapContainerRef.current) return;
 
+    const sanJuanCenter: L.LatLngTuple = [-31.5375, -68.5244];
+
     mapRef.current = L.map(mapContainerRef.current, {
-        center: [-31.5375, -68.5244], // Plaza 25 de Mayo, San Juan
+        center: sanJuanCenter,
         zoom: 14
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(mapRef.current);
 
-    // Clicking on map to add property is now disabled
-    // mapRef.current.on('click', (e) => {
-    //   onSetNewPropertyLocation(e.latlng);
-    // });
+    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+    
+    const baseMaps = {
+        "Calle": streetLayer,
+        "Satélite": satelliteLayer
+    };
+
+    L.control.layers(baseMaps).addTo(mapRef.current);
+
 
     return () => {
         if(mapRef.current){

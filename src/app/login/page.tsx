@@ -15,7 +15,7 @@ export default function LoginPage() {
   const [state, formAction] = useActionState(login, undefined);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center items-center mb-4">
@@ -23,13 +23,13 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl">Tasador CPCISJ</CardTitle>
           <CardDescription>
-            Enter your password to access the dashboard.
+            Ingrese su contraseña para acceder a la plataforma.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input
                 id="password"
                 name="password"
@@ -44,14 +44,14 @@ export default function LoginPage() {
                 <AlertDescription>{state.error}</AlertDescription>
               </Alert>
             )}
-            <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-              Login
+            <Button type="submit" className="w-full">
+              Ingresar
             </Button>
           </form>
         </CardContent>
       </Card>
-      <p className="text-sm text-muted-foreground mt-4">
-        This is a demo. Use password: <span className="font-mono font-semibold">password123</span>
+      <p className="text-center text-sm text-muted-foreground mt-4 max-w-xs">
+        Esto es una demo. Usar contraseña: <br/><span className="font-mono font-semibold tracking-wider">password123</span>
       </p>
     </main>
   );

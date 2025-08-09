@@ -26,33 +26,33 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
   };
 
   return (
-    <div className="flex h-screen w-full bg-muted/40">
-      <div className="flex flex-col w-full">
-        <header className="flex h-16 items-center justify-between border-b bg-background px-6 shrink-0">
+    <div className="flex h-screen w-full flex-col bg-muted/40">
+        <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6 shrink-0">
             <div className="flex items-center gap-3">
                 <Logo className="h-8 w-8 text-primary" />
                 <div className="flex flex-col">
-                    <h1 className="text-lg font-semibold">Tasador Inmobiliario CPCISJ</h1>
-                    <p className="text-sm text-muted-foreground">Plataforma de valuación para San Juan</p>
+                    <h1 className="text-lg font-semibold md:text-xl">Tasador Inmobiliario CPCISJ</h1>
+                    <p className="text-xs md:text-sm text-muted-foreground">Plataforma de valuación para San Juan</p>
                 </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 md:gap-4">
                 <Link href="/dashboard/add-property" passHref>
-                  <Button>
+                  <Button size="sm">
                       <Plus className="mr-2 h-4 w-4" />
-                      Agregar Propiedad
+                      <span className="hidden md:inline">Agregar Propiedad</span>
+                      <span className="inline md:hidden">Agregar</span>
                   </Button>
                 </Link>
                 <form action={logout}>
-                    <Button type="submit" variant="outline" size="sm">
-                        <LogOut className="h-4 w-4 mr-2" />
-                        Salir
+                    <Button type="submit" variant="outline" size="icon" className="h-9 w-9">
+                        <LogOut className="h-4 w-4" />
+                        <span className="sr-only">Salir</span>
                     </Button>
                 </form>
             </div>
         </header>
-        <main className="flex-1 p-6">
-          <div className="h-full w-full rounded-lg shadow-lg">
+        <main className="flex-1 p-4 md:p-6">
+          <div className="h-full w-full rounded-lg shadow-lg overflow-hidden">
             <MapComponent
               properties={properties}
               selectedPropertyId={selectedPropertyId}
@@ -61,7 +61,6 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             />
           </div>
         </main>
-      </div>
     </div>
   );
 }

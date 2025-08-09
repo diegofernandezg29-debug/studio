@@ -1,14 +1,15 @@
 import type { Property } from '@/types';
 
-function generateRandomProperties(count: number): Property[] {
+function generateRandomSanJuanProperties(count: number): Property[] {
   const properties: Property[] = [];
   const center = { lat: -31.5375, lng: -68.5244 }; // Plaza 25 de Mayo, San Juan
   const propertyTypes: Property['type'][] = ['House', 'Apartment', 'Lot'];
 
   for (let i = 0; i < count; i++) {
     const type = propertyTypes[Math.floor(Math.random() * propertyTypes.length)];
-    const lat = center.lat + (Math.random() - 0.5) * 0.1; // Approx 11km radius
-    const lng = center.lng + (Math.random() - 0.5) * 0.1;
+    // Generate random coordinates within a ~10km radius of the center
+    const lat = center.lat + (Math.random() - 0.5) * 0.18;
+    const lng = center.lng + (Math.random() - 0.5) * 0.18;
     
     let area: number;
     let price: number;
@@ -46,7 +47,7 @@ function generateRandomProperties(count: number): Property[] {
 
 
 // In-memory store for properties to simulate a database
-let properties: Property[] = generateRandomProperties(100);
+let properties: Property[] = generateRandomSanJuanProperties(100);
 
 export function getProperties(): Property[] {
   // In a real app, this would fetch from Firebase
