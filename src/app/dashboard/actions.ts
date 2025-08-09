@@ -8,8 +8,8 @@ import { revalidatePath } from 'next/cache';
 
 const addPropertySchema = z.object({
   location: z.object({
-    lat: z.number(),
-    lng: z.number(),
+    lat: z.coerce.number(),
+    lng: z.coerce.number(),
   }),
   type: z.enum(['Apartment', 'House', 'Lot']),
   area: z.coerce.number().positive('La superficie debe ser un número positivo.'),
@@ -21,8 +21,8 @@ export async function addProperty(prevState: any, formData: FormData) {
     
   const data = {
     location: {
-        lat: parseFloat(formData.get('lat') as string),
-        lng: parseFloat(formData.get('lng') as string)
+        lat: formData.get('lat'),
+        lng: formData.get('lng')
     },
     type: formData.get('type'),
     area: formData.get('area'),

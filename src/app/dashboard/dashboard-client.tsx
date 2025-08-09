@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { Plus, LogOut } from "lucide-react";
+import { Plus, LogOut, Mail, MapPin, Phone, MessageSquare, Facebook, Instagram } from "lucide-react";
 import Link from 'next/link';
 
 import type { Property } from "@/types";
@@ -13,7 +13,7 @@ import { Logo } from "@/components/icons";
 
 const MapComponent = dynamic(() => import("./map-component"), {
   ssr: false,
-  loading: () => <Skeleton className="h-full w-full rounded-lg" />,
+  loading: () => <Skeleton className="h-[70vh] w-full rounded-lg" />,
 });
 
 export function DashboardClient({ initialProperties }: { initialProperties: Property[] }) {
@@ -26,8 +26,8 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
   };
 
   return (
-    <div className="flex h-screen w-full flex-col bg-background text-foreground">
-        <header className="flex h-16 items-center justify-between border-b bg-primary text-primary-foreground px-4 md:px-6 shrink-0">
+    <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-primary text-primary-foreground px-4 md:px-6 shrink-0">
             <div className="flex items-center gap-3">
                 <div className="bg-white p-1 rounded-sm">
                     <Logo className="h-8 w-8 text-primary" />
@@ -54,7 +54,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             </div>
         </header>
         <main className="flex-1 p-4 md:p-6">
-          <div className="h-full w-full rounded-lg shadow-lg overflow-hidden">
+          <div className="h-[70vh] w-full rounded-lg shadow-lg overflow-hidden">
             <MapComponent
               properties={properties}
               selectedPropertyId={selectedPropertyId}
@@ -63,6 +63,34 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             />
           </div>
         </main>
+        <footer className="mt-auto bg-muted/80 text-muted-foreground p-6 md:px-8">
+            <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                <div className="flex items-center gap-3">
+                    <Mail className="h-5 w-5 shrink-0" />
+                    <span>corredoresinmobiliariossj@yahoo.com.ar</span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <MapPin className="h-5 w-5 shrink-0" />
+                    <span>Santa Fe Oeste 462, San Juan</span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <Phone className="h-5 w-5 shrink-0" />
+                    <span>264-5070227</span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <MessageSquare className="h-5 w-5 shrink-0" />
+                    <span>+5492645070227</span>
+                </div>
+                <div className="flex items-center gap-3">
+                    <Facebook className="h-5 w-5 shrink-0" />
+                    <span>/corredoresinmobiliariossj</span>
+                </div>
+                 <div className="flex items-center gap-3">
+                    <Instagram className="h-5 w-5 shrink-0" />
+                    <span>cpcorredoresinmobiliarios.sj</span>
+                </div>
+            </div>
+        </footer>
     </div>
   );
 }
