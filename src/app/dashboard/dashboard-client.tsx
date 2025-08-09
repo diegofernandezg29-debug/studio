@@ -13,7 +13,7 @@ import { Logo } from "@/components/icons";
 
 const MapComponent = dynamic(() => import("./map-component"), {
   ssr: false,
-  loading: () => <Skeleton className="h-[70vh] w-full rounded-lg" />,
+  loading: () => <Skeleton className="h-full w-full" />,
 });
 
 export function DashboardClient({ initialProperties }: { initialProperties: Property[] }) {
@@ -21,8 +21,8 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(null);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
-        <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
+    <div className="grid min-h-screen w-full grid-rows-[auto_1fr_auto] bg-background text-foreground">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
             <div className="flex items-center gap-3">
                 <div className="bg-white p-1 rounded-sm">
                     <Logo className="h-8 w-8 text-primary" />
@@ -48,8 +48,8 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                 </form>
             </div>
         </header>
-        <main className="flex-1 p-4 md:p-6">
-          <div className="h-[70vh] w-full rounded-lg shadow-lg overflow-hidden">
+        <main className="overflow-hidden">
+          <div className="h-full w-full">
             <MapComponent
               properties={properties}
               selectedPropertyId={selectedPropertyId}
@@ -57,7 +57,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             />
           </div>
         </main>
-        <footer className="mt-auto bg-muted/80 text-muted-foreground p-6 md:px-8">
+        <footer className="bg-muted/80 text-muted-foreground p-6 md:px-8 z-10">
             <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
                 <div className="flex items-center gap-3">
                     <Mail className="h-5 w-5 shrink-0" />
