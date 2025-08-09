@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormState, useFormStatus } from "react-dom";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -12,29 +13,42 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Logo } from "@/components/icons";
+import { addProperty } from "../actions";
 
 const formSchema = z.object({
-  type: z.enum(["House", "Apartment", "Lot"], { required_error: "Debe seleccionar un tipo." }),
-  area: z.coerce.number().positive("La superficie debe ser positiva."),
-  age: z.coerce.number().min(0, "La antigüedad no puede ser negativa."),
-  price: z.coerce.number().positive("El precio debe ser positivo."),
+  type: z.enum(["House", "Apartment", "Lot"]),
+  area: z.coerce.number().positive(),
+  age: z.coerce.number().min(0),
+  price: z.coerce.number().positive(),
   lat: z.coerce.number(),
   lng: z.coerce.number(),
 });
 
 type AddPropertyForm = z.infer<typeof formSchema>;
 
-export default function AddPropertyPage() {
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<AddPropertyForm>({
-    resolver: zodResolver(formSchema),
-  });
 
-  const handleFormSubmit = async (data: AddPropertyForm) => {
-    // TODO: Implement property creation logic
-    console.log("Form data:", data);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    console.log("Property added (simulated).");
-  };
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+      <Button type="submit" disabled={pending}>
+        {pending ? "Agregando..." : "Agregar Propiedad"}
+      </Button>
+    );
+}
+
+
+export default function AddPropertyPage() {
+    const [state, formAction] = useFormState(addProperty, { success: false, error: null });
+    const { control, formState: { errors } } = useForm<AddPropertyForm>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            area: 0,
+            age: 0,
+            price: 0,
+            lat: -31.5375, // Default to San Juan center
+            lng: -68.5244
+        }
+    });
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted/40 p-4">
@@ -57,15 +71,16 @@ export default function AddPropertyPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
+          <form action={formAction}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
               <div className="col-span-1 md:col-span-2">
-                <Label htmlFor="type">Tipo de Propiedad</Label>
                 <Controller
                   name="type"
                   control={control}
                   render={({ field }) => (
-                    <Select onValueChange={field.onChange} value={field.value} defaultValue="">
+                    <>
+                    <Label htmlFor="type">Tipo de Propiedad</Label>
+                    <Select onValueChange={field.onChange} name={field.name} defaultValue="">
                       <SelectTrigger id="type">
                         <SelectValue placeholder="Selecciona un tipo" />
                       </SelectTrigger>
@@ -75,40 +90,39 @@ export default function AddPropertyPage() {
                         <SelectItem value="Lot">Lote</SelectItem>
                       </SelectContent>
                     </Select>
+                    </>
                   )}
                 />
-                {errors.type && <p className="text-destructive text-xs mt-1">{errors.type.message}</p>}
+                {(state?.error as any)?.type && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.type[0]}</p>}
               </div>
               <div>
                 <Label htmlFor="area">Superficie (m²)</Label>
-                <Input id="area" type="number" {...register("area")} />
-                {errors.area && <p className="text-destructive text-xs mt-1">{errors.area.message}</p>}
+                <Input id="area" name="area" type="number" />
+                {(state?.error as any)?.area && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.area[0]}</p>}
               </div>
               <div>
                 <Label htmlFor="age">Antigüedad (años)</Label>
-                <Input id="age" type="number" {...register("age")} />
-                {errors.age && <p className="text-destructive text-xs mt-1">{errors.age.message}</p>}
+                <Input id="age" name="age" type="number" />
+                {(state?.error as any)?.age && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.age[0]}</p>}
               </div>
               <div>
                 <Label htmlFor="price">Precio (USD)</Label>
-                <Input id="price" type="number" {...register("price")} />
-                {errors.price && <p className="text-destructive text-xs mt-1">{errors.price.message}</p>}
+                <Input id="price" name="price" type="number" />
+                {(state?.error as any)?.price && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.price[0]}</p>}
               </div>
               <div>
                 <Label htmlFor="lat">Latitud</Label>
-                <Input id="lat" type="number" step="any" {...register("lat")} />
-                {errors.lat && <p className="text-destructive text-xs mt-1">{errors.lat.message}</p>}
+                <Input id="lat" name="lat" type="number" step="any" defaultValue={-31.5375} />
+                {(state?.error as any)?.['location.lat'] && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.['location.lat'][0]}</p>}
               </div>
               <div>
                 <Label htmlFor="lng">Longitud</Label>
-                <Input id="lng" type="number" step="any" {...register("lng")} />
-                {errors.lng && <p className="text-destructive text-xs mt-1">{errors.lng.message}</p>}
+                <Input id="lng" name="lng" type="number" step="any" defaultValue={-68.5244} />
+                 {(state?.error as any)?.['location.lng'] && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.['location.lng'][0]}</p>}
               </div>
             </div>
             <div className="flex justify-end pt-4">
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Agregando..." : "Agregar Propiedad"}
-              </Button>
+              <SubmitButton />
             </div>
           </form>
         </CardContent>

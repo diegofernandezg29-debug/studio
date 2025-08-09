@@ -3,6 +3,8 @@
 import { z } from 'zod';
 import type { Property } from '@/types';
 import { addProperty as dbAddProperty } from './data';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 
 const addPropertySchema = z.object({
   location: z.object({
@@ -15,16 +17,29 @@ const addPropertySchema = z.object({
   price: z.coerce.number().positive('El precio debe ser un número positivo.'),
 });
 
-export async function addProperty(data: unknown) {
+export async function addProperty(prevState: any, formData: FormData) {
+    
+  const data = {
+    location: {
+        lat: parseFloat(formData.get('lat') as string),
+        lng: parseFloat(formData.get('lng') as string)
+    },
+    type: formData.get('type'),
+    area: formData.get('area'),
+    age: formData.get('age'),
+    price: formData.get('price')
+  };
+
   const validationResult = addPropertySchema.safeParse(data);
 
   if (!validationResult.success) {
-    return { success: false, error: validationResult.error.flatten() };
+    return { success: false, error: validationResult.error.flatten().fieldErrors };
   }
 
   const newProperty: Omit<Property, 'id'> = validationResult.data;
   
-  const addedProperty = dbAddProperty(newProperty);
-
-  return { success: true, property: addedProperty };
+  dbAddProperty(newProperty);
+  
+  revalidatePath('/dashboard');
+  redirect('/dashboard');
 }
