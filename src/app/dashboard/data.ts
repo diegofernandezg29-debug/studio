@@ -3,7 +3,7 @@ import type { Property } from '@/types';
 function generateRandomSanJuanProperties(count: number): Property[] {
   const properties: Property[] = [];
   const center = { lat: -31.5375, lng: -68.5244 }; // Plaza 25 de Mayo, San Juan
-  const propertyTypes: Property['type'][] = ['House', 'Apartment', 'Lot'];
+  const propertyTypes: Property['type'][] = ['House', 'Apartment', 'Lot', 'Office', 'Duplex', 'Finca', 'Galpon', 'Tinglado'];
 
   for (let i = 0; i < count; i++) {
     const type = propertyTypes[Math.floor(Math.random() * propertyTypes.length)];
@@ -17,11 +17,13 @@ function generateRandomSanJuanProperties(count: number): Property[] {
 
     switch (type) {
       case 'House':
+      case 'Duplex':
         area = Math.floor(Math.random() * 250) + 100; // 100-350 sqm
         price = area * (Math.floor(Math.random() * 700) + 500); // $500-$1200 per sqm
         age = Math.floor(Math.random() * 50); // 0-49 years
         break;
       case 'Apartment':
+      case 'Office':
         area = Math.floor(Math.random() * 90) + 40; // 40-130 sqm
         price = area * (Math.floor(Math.random() * 1000) + 600); // $600-$1600 per sqm
         age = Math.floor(Math.random() * 40); // 0-39 years
@@ -30,6 +32,17 @@ function generateRandomSanJuanProperties(count: number): Property[] {
         area = Math.floor(Math.random() * 700) + 300; // 300-1000 sqm
         price = area * (Math.floor(Math.random() * 150) + 50); // $50-$200 per sqm
         age = 0;
+        break;
+      case 'Finca':
+        area = Math.floor(Math.random() * 5000) + 1000; // 1000-6000 sqm
+        price = area * (Math.floor(Math.random() * 80) + 30); // $30-$110 per sqm
+        age = Math.floor(Math.random() * 60); // 0-59 years
+        break;
+      case 'Galpon':
+      case 'Tinglado':
+        area = Math.floor(Math.random() * 1000) + 200; // 200-1200 sqm
+        price = area * (Math.floor(Math.random() * 200) + 80); // $80-$280 per sqm
+        age = Math.floor(Math.random() * 30); // 0-29 years
         break;
     }
 
@@ -45,21 +58,17 @@ function generateRandomSanJuanProperties(count: number): Property[] {
   return properties;
 }
 
-
-// In-memory store for properties to simulate a database
 let properties: Property[] = generateRandomSanJuanProperties(100);
 
 export function getProperties(): Property[] {
-  // In a real app, this would fetch from Firebase
   return properties;
 }
 
 export function addProperty(propertyData: Omit<Property, 'id'>): Property {
-  // In a real app, this would write to Firebase
   const newProperty: Property = {
     id: (properties.length + 1).toString(),
     ...propertyData
   };
-  properties.push(newProperty);
+  properties.unshift(newProperty); // Add to the beginning of the array
   return newProperty;
 }

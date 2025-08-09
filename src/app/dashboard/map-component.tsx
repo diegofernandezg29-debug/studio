@@ -4,25 +4,39 @@ import * as React from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Property } from '@/types';
-import { Home, Building, LandPlot } from 'lucide-react';
+import { Home, Building, LandPlot, Building2, Briefcase, Tractor, Warehouse, Tent } from 'lucide-react';
 import ReactDOMServer from 'react-dom/server';
 
-const propertyIcons = {
+// Mapping more property types to icons
+const propertyIcons: { [key in Property['type']]: React.ReactElement } = {
   House: <Home className="h-5 w-5 text-white" />,
   Apartment: <Building className="h-5 w-5 text-white" />,
+  Duplex: <Building2 className="h-5 w-5 text-white" />,
   Lot: <LandPlot className="h-5 w-5 text-white" />,
+  Office: <Briefcase className="h-5 w-5 text-white" />,
+  Finca: <Tractor className="h-5 w-5 text-white" />,
+  Galpon: <Warehouse className="h-5 w-5 text-white" />,
+  Tinglado: <Tent className="h-5 w-5 text-white" />,
 };
 
-const propertyColors = {
+const defaultIcon = <Home className="h-5 w-5 text-white" />;
+
+const propertyColors: { [key in Property['type']]: string } = {
   House: '#B91C1C', // Red-700
   Apartment: '#981E21', // Primary Red
+  Duplex: '#8B1E21',
   Lot: '#F87171', // Red-400
+  Office: '#B91C1C',
+  Finca: '#F87171',
+  Galpon: '#981E21',
+  Tinglado: '#8B1E21',
 };
+const defaultColor = '#B91C1C';
 
 const createCustomIcon = (type: Property['type'], selected: boolean) => {
   const iconHtml = ReactDOMServer.renderToString(
-    <div className={`p-2 rounded-full shadow-lg`} style={{ backgroundColor: propertyColors[type], border: selected ? '3px solid #FBBF24' : 'none' }}>
-      {propertyIcons[type]}
+    <div className={`p-2 rounded-full shadow-lg`} style={{ backgroundColor: propertyColors[type] || defaultColor, border: selected ? '3px solid #FBBF24' : 'none' }}>
+      {propertyIcons[type] || defaultIcon}
     </div>
   );
   return L.divIcon({
@@ -46,17 +60,14 @@ const createPopupContent = (property: Property) => {
   return container;
 };
 
-
 export default function MapComponent({
   properties,
   selectedPropertyId,
   onSelectProperty,
-  onSetNewPropertyLocation,
 }: {
   properties: Property[];
   selectedPropertyId: string | null;
   onSelectProperty: (id: string | null) => void;
-  onSetNewPropertyLocation: (location: { lat: number; lng: number }) => void;
 }) {
   const mapRef = React.useRef<L.Map | null>(null);
   const mapContainerRef = React.useRef<HTMLDivElement>(null);

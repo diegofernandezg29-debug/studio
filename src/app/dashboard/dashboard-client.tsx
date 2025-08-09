@@ -20,14 +20,9 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
   const [properties, setProperties] = React.useState<Property[]>(initialProperties);
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(null);
 
-  const handleSetNewPropertyLocation = () => {
-    // This functionality is disabled as per user request.
-    // The "Add property" button will navigate to a new page.
-  };
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-primary text-primary-foreground px-4 md:px-6 shrink-0">
+        <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
             <div className="flex items-center gap-3">
                 <div className="bg-white p-1 rounded-sm">
                     <Logo className="h-8 w-8 text-primary" />
@@ -59,7 +54,6 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
               properties={properties}
               selectedPropertyId={selectedPropertyId}
               onSelectProperty={setSelectedPropertyId}
-              onSetNewPropertyLocation={handleSetNewPropertyLocation}
             />
           </div>
         </main>

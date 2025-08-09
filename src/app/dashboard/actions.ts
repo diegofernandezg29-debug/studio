@@ -11,7 +11,7 @@ const addPropertySchema = z.object({
     lat: z.coerce.number(),
     lng: z.coerce.number(),
   }),
-  type: z.enum(['Apartment', 'House', 'Lot']),
+  type: z.enum(['Apartment', 'House', 'Lot', 'Duplex', 'Office', 'Finca', 'Galpon', 'Tinglado']),
   area: z.coerce.number().positive('La superficie debe ser un número positivo.'),
   age: z.coerce.number().min(0, 'La antigüedad no puede ser negativa.'),
   price: z.coerce.number().positive('El precio debe ser un número positivo.'),
@@ -36,6 +36,7 @@ export async function addProperty(prevState: any, formData: FormData) {
     return { success: false, error: validationResult.error.flatten().fieldErrors };
   }
 
+  // This is a simplified version. In a real app you would save all the form fields.
   const newProperty: Omit<Property, 'id'> = validationResult.data;
   
   dbAddProperty(newProperty);
