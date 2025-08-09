@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import * as React from "react";
+import { useActionState, useFormStatus } from "react-dom";
 import Link from "next/link";
 import { ArrowLeft, MapPin } from "lucide-react";
 import dynamic from 'next/dynamic';
@@ -31,7 +32,7 @@ const LocationPickerMap = dynamic(() => import('./location-picker-map'), {
 });
 
 export default function AddPropertyPage() {
-    const [state, formAction] = useFormState(addProperty, { success: false, error: null });
+    const [state, formAction] = useActionState(addProperty, { success: false, error: null });
     const [location, setLocation] = React.useState({ lat: -31.5375, lng: -68.5244 });
 
   return (
