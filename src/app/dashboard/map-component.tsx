@@ -14,14 +14,14 @@ const propertyIcons = {
 };
 
 const propertyColors = {
-  House: '#ea580c',
-  Apartment: '#2563eb',
-  Lot: '#16a34a',
+  House: '#B91C1C', // Red-700
+  Apartment: '#981E21', // Primary Red
+  Lot: '#F87171', // Red-400
 };
 
 const createCustomIcon = (type: Property['type'], selected: boolean) => {
   const iconHtml = ReactDOMServer.renderToString(
-    <div className={`p-2 rounded-full shadow-lg`} style={{ backgroundColor: propertyColors[type], border: selected ? '3px solid #facc15' : 'none' }}>
+    <div className={`p-2 rounded-full shadow-lg`} style={{ backgroundColor: propertyColors[type], border: selected ? '3px solid #FBBF24' : 'none' }}>
       {propertyIcons[type]}
     </div>
   );
