@@ -33,7 +33,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                     <Logo className="h-8 w-8 text-primary" />
                 </div>
                 <div className="flex flex-col">
-                    <h1 className="text-lg font-semibold md:text-xl">Tasador Inmobiliario CPCISJ</h1>
+                    <h1 className="text-lg font-semibold md:text-xl">Tasador CPCISJ</h1>
                     <p className="text-xs md:text-sm text-primary-foreground/80">Plataforma de valuación para San Juan</p>
                 </div>
             </div>
