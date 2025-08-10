@@ -17,6 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -32,9 +34,51 @@ const LocationPickerMap = dynamic(() => import('./location-picker-map'), {
   loading: () => <Skeleton className="h-[400px] w-full rounded-lg" />,
 });
 
+// Type for state of dynamic "other" fields
+type OtherFieldsState = {
+    flooring: string;
+    roof: string;
+    plumbing_water: string;
+    plumbing_gas: string;
+    plumbing_sewer: string;
+    plumbing_electrical: string;
+    carpentry: string;
+    construction_type: string;
+};
+
 export default function AddPropertyPage() {
     const [state, formAction] = useActionState(addProperty, { success: false, error: null });
     const [location, setLocation] = React.useState({ lat: -31.5375, lng: -68.5244 });
+    const [propertyType, setPropertyType] = React.useState('');
+
+    // State for services checkboxes
+    const [services, setServices] = React.useState({
+        water: false,
+        electricity: false,
+        gas: false,
+        sewer: false,
+        internet: false,
+    });
+
+    // State for dynamic "other" text inputs
+    const [showOther, setShowOther] = React.useState<Record<string, boolean>>({});
+    
+    // State for garage
+    const [hasGarage, setHasGarage] = React.useState(false);
+
+    const handleSelectChange = (name: string, value: string) => {
+        setShowOther(prev => ({ ...prev, [name]: value === 'otro' }));
+        if (name === 'type') {
+            setPropertyType(value);
+        }
+    };
+    
+    const handleServiceChange = (service: keyof typeof services) => {
+        setServices(prev => ({ ...prev, [service]: !prev[service] }));
+    };
+
+    const isLot = propertyType === 'Lot';
+    const isApartment = propertyType === 'Apartment';
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -83,10 +127,10 @@ export default function AddPropertyPage() {
                 <div className="grid md:grid-cols-2 gap-8">
                     <Card>
                         <CardHeader><CardTitle>Detalles Generales</CardTitle></CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-6">
                             <div>
                                 <Label htmlFor="type">Tipo de Propiedad *</Label>
-                                <Select name="type" required>
+                                <Select name="type" required onValueChange={(value) => handleSelectChange('type', value)}>
                                     <SelectTrigger><SelectValue placeholder="Seleccione un tipo" /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="House">Casa</SelectItem>
@@ -100,7 +144,9 @@ export default function AddPropertyPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
-                             <div>
+                            {!isLot && (
+                            <>
+                            <div>
                                 <Label>Estado General (1 al 10)</Label>
                                 <Slider name="state" defaultValue={[5]} min={1} max={10} step={1} />
                             </div>
@@ -110,64 +156,141 @@ export default function AddPropertyPage() {
                                     <div className="flex items-center space-x-2"><RadioGroupItem value="sismo" id="sismo" /><Label htmlFor="sismo">Sismorresistente</Label></div>
                                     <div className="flex items-center space-x-2"><RadioGroupItem value="adobe" id="adobe" /><Label htmlFor="adobe">Adobe</Label></div>
                                     <div className="flex items-center space-x-2"><RadioGroupItem value="mixta" id="mixta" /><Label htmlFor="mixta">Mixta</Label></div>
-                                    <div className="flex items-center space-x-2"><RadioGroupItem value="otro" id="otro-construction" /><Label htmlFor="otro-construction">Otro</Label></div>
                                 </RadioGroup>
                             </div>
+                            </>
+                            )}
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardHeader><CardTitle>Características Constructivas</CardTitle></Header>
-                        <CardContent className="space-y-4">
+                        <CardHeader><CardTitle>Servicios y Cochera</CardTitle></CardHeader>
+                        <CardContent className="space-y-6">
                             <div>
-                                <Label htmlFor="flooring">Pisos</Label>
-                                <Select name="flooring"><SelectTrigger><SelectValue placeholder="Tipo de piso" /></SelectTrigger><SelectContent><SelectItem value="porcelanato">Porcelanato</SelectItem><SelectItem value="ceramico">Cerámico</SelectItem><SelectItem value="mosaico">Mosaico granítico</SelectItem><SelectItem value="calcareo">Calcáreo</SelectItem><SelectItem value="madera">Madera</SelectItem><SelectItem value="flotante">Piso flotante</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                                <Label>Servicios Disponibles</Label>
+                                <div className="grid grid-cols-2 gap-4 pt-2">
+                                    {Object.keys(services).map((service) => (
+                                        <div key={service} className="flex items-center space-x-2">
+                                            <Checkbox id={service} name={`service_${service}`} checked={services[service as keyof typeof services]} onCheckedChange={() => handleServiceChange(service as keyof typeof services)} />
+                                            <Label htmlFor={service} className="capitalize font-normal">{service}</Label>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                            <div>
-                                <Label htmlFor="roof">Techos</Label>
-                                <Select name="roof"><SelectTrigger><SelectValue placeholder="Tipo de techo" /></SelectTrigger><SelectContent><SelectItem value="losa">Losa</SelectItem><SelectItem value="machimbre">Machimbre</SelectItem><SelectItem value="caña">Caña y barro</SelectItem><SelectItem value="chapa">Chapa</SelectItem><SelectItem value="teja">Teja</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
-                            </div>
-                             <div>
-                                <Label htmlFor="plumbing">Cañerías</Label>
-                                 <Select name="plumbing"><SelectTrigger><SelectValue placeholder="Tipo de cañería" /></SelectTrigger><SelectContent><SelectItem value="pvc">PVC</SelectItem><SelectItem value="polipropileno">Polipropileno (termofusión)</SelectItem><SelectItem value="plomo">Plomo</SelectItem><SelectItem value="hierro">Hierro fundido</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
-                            </div>
-                             <div>
-                                <Label htmlFor="carpentry">Carpintería</Label>
-                                <Select name="carpentry"><SelectTrigger><SelectValue placeholder="Tipo de carpintería" /></SelectTrigger><SelectContent><SelectItem value="aluminio">Aluminio</SelectItem><SelectItem value="madera">Madera</SelectItem><SelectItem value="chapa">Chapa</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
-                            </div>
+                             {!isLot && (
+                                <div>
+                                    <Label>Cochera</Label>
+                                    <div className="flex items-center space-x-4 pt-2">
+                                        <div className="flex items-center space-x-2">
+                                            <Switch id="garage-switch" checked={hasGarage} onCheckedChange={setHasGarage} />
+                                            <Label htmlFor="garage-switch">{hasGarage ? 'Sí, tiene' : 'No, tiene'}</Label>
+                                        </div>
+                                        {hasGarage && (
+                                            <div className="flex-1">
+                                                <Label htmlFor="garage-cars">Cantidad de Autos</Label>
+                                                <Input id="garage-cars" name="garage_cars" type="number" defaultValue={1} min={1} className="mt-1"/>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
+                
+                {!isLot && (
+                <Card>
+                    <CardHeader><CardTitle>Características Constructivas</CardTitle></CardHeader>
+                    <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+                        <div>
+                            <Label htmlFor="flooring">Pisos</Label>
+                            <Select name="flooring" onValueChange={(value) => handleSelectChange('flooring', value)}><SelectTrigger><SelectValue placeholder="Tipo de piso" /></SelectTrigger><SelectContent><SelectItem value="porcelanato">Porcelanato</SelectItem><SelectItem value="ceramico">Cerámico</SelectItem><SelectItem value="mosaico">Mosaico granítico</SelectItem><SelectItem value="calcareo">Calcáreo</SelectItem><SelectItem value="madera">Madera</SelectItem><SelectItem value="flotante">Piso flotante</SelectItem><SelectItem value="cemento">Cemento alisado</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                            {showOther.flooring && <Input name="other_flooring" placeholder="Especificar otro piso" className="mt-2" />}
+                        </div>
+                        <div>
+                            <Label htmlFor="roof">Techos</Label>
+                            <Select name="roof" onValueChange={(value) => handleSelectChange('roof', value)}><SelectTrigger><SelectValue placeholder="Tipo de techo" /></SelectTrigger><SelectContent><SelectItem value="losa">Losa</SelectItem><SelectItem value="machimbre">Machimbre</SelectItem><SelectItem value="caña">Caña y barro</SelectItem><SelectItem value="chapa">Chapa (con cielorraso)</SelectItem><SelectItem value="teja">Teja</SelectItem><SelectItem value="vigueta">Viguetas</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                             {showOther.roof && <Input name="other_roof" placeholder="Especificar otro techo" className="mt-2" />}
+                        </div>
+                        
+                        {services.water && (
+                            <div>
+                                <Label htmlFor="plumbing_water">Cañerías de Agua</Label>
+                                <Select name="plumbing_water" onValueChange={(value) => handleSelectChange('plumbing_water', value)}><SelectTrigger><SelectValue placeholder="Tipo de cañería de agua" /></SelectTrigger><SelectContent><SelectItem value="termofusion">Polipropileno (Termofusión)</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="plomo">Plomo</SelectItem><SelectItem value="hierro">Hierro galvanizado</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                                {showOther.plumbing_water && <Input name="other_plumbing_water" placeholder="Especificar otra cañería" className="mt-2" />}
+                            </div>
+                        )}
+                         {services.gas && (
+                            <div>
+                                <Label htmlFor="plumbing_gas">Cañerías de Gas</Label>
+                                <Select name="plumbing_gas" onValueChange={(value) => handleSelectChange('plumbing_gas', value)}><SelectTrigger><SelectValue placeholder="Tipo de cañería de gas" /></SelectTrigger><SelectContent><SelectItem value="epoxi">Acero con revestimiento epoxi</SelectItem><SelectItem value="termofusion">Termofusión</SelectItem><SelectItem value="cobre">Cobre</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                                {showOther.plumbing_gas && <Input name="other_plumbing_gas" placeholder="Especificar otra cañería" className="mt-2" />}
+                            </div>
+                        )}
+                         {services.sewer && (
+                             <div>
+                                <Label htmlFor="plumbing_sewer">Cañerías de Cloaca</Label>
+                                <Select name="plumbing_sewer" onValueChange={(value) => handleSelectChange('plumbing_sewer', value)}><SelectTrigger><SelectValue placeholder="Tipo de cañería cloacal" /></SelectTrigger><SelectContent><SelectItem value="pvc">PVC</SelectItem><SelectItem value="hierro">Hierro fundido</SelectItem><SelectItem value="concreto">Hormigón</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                                {showOther.plumbing_sewer && <Input name="other_plumbing_sewer" placeholder="Especificar otra cañería" className="mt-2" />}
+                            </div>
+                        )}
+                         {services.electricity && (
+                            <div>
+                                <Label htmlFor="plumbing_electrical">Cableado Eléctrico</Label>
+                                <Select name="plumbing_electrical" onValueChange={(value) => handleSelectChange('plumbing_electrical', value)}><SelectTrigger><SelectValue placeholder="Tipo de cableado" /></SelectTrigger><SelectContent><SelectItem value="tela">Tela</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="libre_halogeno">Libre de halógeno</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                                {showOther.plumbing_electrical && <Input name="other_plumbing_electrical" placeholder="Especificar otro cableado" className="mt-2" />}
+                            </div>
+                        )}
+                        <div>
+                            <Label htmlFor="carpentry">Carpintería</Label>
+                            <Select name="carpentry" onValueChange={(value) => handleSelectChange('carpentry', value)}><SelectTrigger><SelectValue placeholder="Tipo de carpintería" /></SelectTrigger><SelectContent><SelectItem value="aluminio">Aluminio</SelectItem><SelectItem value="madera">Madera</SelectItem><SelectItem value="chapa">Chapa</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="hierro">Hierro</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
+                            {showOther.carpentry && <Input name="other_carpentry" placeholder="Especificar otra carpintería" className="mt-2" />}
+                        </div>
+                    </CardContent>
+                </Card>
+                )}
                 
                  {/* Dimensions and Rooms Section */}
                 <Card>
                     <CardHeader><CardTitle>Dimensiones y Ambientes</CardTitle></CardHeader>
                     <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                         <div>
-                            <Label htmlFor="area">M² Cubiertos *</Label>
-                            <Input id="area" name="area" type="number" required placeholder="Ej: 150" />
-                            {(state?.error as any)?.area && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.area[0]}</p>}
-                        </div>
-                        <div>
-                            <Label htmlFor="semi_covered_area">M² Semi-Cubiertos</Label>
-                            <Input id="semi_covered_area" name="semi_covered_area" type="number" placeholder="Ej: 40" />
-                        </div>
-                         <div>
-                            <Label htmlFor="land_area">M² Terreno</Label>
-                            <Input id="land_area" name="land_area" type="number" placeholder="Ej: 450" />
-                        </div>
-                         <div>
-                            <Label htmlFor="age">Antigüedad (años) *</Label>
-                            <Input id="age" name="age" type="number" required defaultValue={0} />
-                            {(state?.error as any)?.age && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.age[0]}</p>}
-                        </div>
-                        <div>
-                            <Label htmlFor="bedrooms">Cantidad de Dormitorios</Label>
-                            <Input id="bedrooms" name="bedrooms" type="number" defaultValue={0} />
-                        </div>
-                        <div>
-                            <Label htmlFor="bathrooms">Cantidad de Baños</Label>
-                            <Input id="bathrooms" name="bathrooms" type="number" defaultValue={1} />
-                        </div>
+                        {!isLot && (
+                            <>
+                            <div>
+                                <Label htmlFor="area">M² Cubiertos *</Label>
+                                <Input id="area" name="area" type="number" required placeholder="Ej: 150" />
+                                {(state?.error as any)?.area && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.area[0]}</p>}
+                            </div>
+                            <div>
+                                <Label htmlFor="semi_covered_area">M² Semi-Cubiertos</Label>
+                                <Input id="semi_covered_area" name="semi_covered_area" type="number" placeholder="Ej: 40" />
+                            </div>
+                            </>
+                        )}
+                         
+                         { !isApartment && (
+                            <div>
+                                <Label htmlFor="land_area">M² Terreno</Label>
+                                <Input id="land_area" name="land_area" type="number" placeholder="Ej: 450" />
+                            </div>
+                         )}
+
+                         {!isLot && (
+                            <>
+                            <div>
+                                <Label htmlFor="age">Antigüedad (años) *</Label>
+                                <Input id="age" name="age" type="number" required defaultValue={0} />
+                                {(state?.error as any)?.age && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.age[0]}</p>}
+                            </div>
+                            <div>
+                                <Label htmlFor="bedrooms">Cantidad de Dormitorios</Label>
+                                <Input id="bedrooms" name="bedrooms" type="number" defaultValue={0} />
+                            </div>
+                            <div>
+                                <Label htmlFor="bathrooms">Cantidad de Baños</Label>
+                                <Input id="bathrooms" name="bathrooms" type="number" defaultValue={1} />
+                            </div>
+                            </>
+                         )}
                     </CardContent>
                 </Card>
 
