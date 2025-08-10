@@ -109,6 +109,8 @@ export default function AddPropertyPage() {
                                 <RadioGroup name="construction_type" defaultValue="sismo" className="flex gap-4 pt-2">
                                     <div className="flex items-center space-x-2"><RadioGroupItem value="sismo" id="sismo" /><Label htmlFor="sismo">Sismorresistente</Label></div>
                                     <div className="flex items-center space-x-2"><RadioGroupItem value="adobe" id="adobe" /><Label htmlFor="adobe">Adobe</Label></div>
+                                    <div className="flex items-center space-x-2"><RadioGroupItem value="mixta" id="mixta" /><Label htmlFor="mixta">Mixta</Label></div>
+                                    <div className="flex items-center space-x-2"><RadioGroupItem value="otro" id="otro-construction" /><Label htmlFor="otro-construction">Otro</Label></div>
                                 </RadioGroup>
                             </div>
                         </CardContent>
@@ -118,19 +120,19 @@ export default function AddPropertyPage() {
                         <CardContent className="space-y-4">
                             <div>
                                 <Label htmlFor="flooring">Pisos</Label>
-                                <Select name="flooring"><SelectTrigger><SelectValue placeholder="Tipo de piso" /></SelectTrigger><SelectContent><SelectItem value="porcelanato">Porcelanato</SelectItem><SelectItem value="ceramico">Cerámico</SelectItem><SelectItem value="mosaico">Mosaico</SelectItem></SelectContent></Select>
+                                <Select name="flooring"><SelectTrigger><SelectValue placeholder="Tipo de piso" /></SelectTrigger><SelectContent><SelectItem value="porcelanato">Porcelanato</SelectItem><SelectItem value="ceramico">Cerámico</SelectItem><SelectItem value="mosaico">Mosaico granítico</SelectItem><SelectItem value="calcareo">Calcáreo</SelectItem><SelectItem value="madera">Madera</SelectItem><SelectItem value="flotante">Piso flotante</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
                             </div>
                             <div>
                                 <Label htmlFor="roof">Techos</Label>
-                                <Select name="roof"><SelectTrigger><SelectValue placeholder="Tipo de techo" /></SelectTrigger><SelectContent><SelectItem value="losa">Losa</SelectItem><SelectItem value="machimbre">Machimbre</SelectItem><SelectItem value="caña">Caña</SelectItem></SelectContent></Select>
+                                <Select name="roof"><SelectTrigger><SelectValue placeholder="Tipo de techo" /></SelectTrigger><SelectContent><SelectItem value="losa">Losa</SelectItem><SelectItem value="machimbre">Machimbre</SelectItem><SelectItem value="caña">Caña y barro</SelectItem><SelectItem value="chapa">Chapa</SelectItem><SelectItem value="teja">Teja</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
                             </div>
                              <div>
                                 <Label htmlFor="plumbing">Cañerías</Label>
-                                 <Select name="plumbing"><SelectTrigger><SelectValue placeholder="Tipo de cañería" /></SelectTrigger><SelectContent><SelectItem value="pvc">PVC</SelectItem><SelectItem value="plomo">Plomo</SelectItem></SelectContent></Select>
+                                 <Select name="plumbing"><SelectTrigger><SelectValue placeholder="Tipo de cañería" /></SelectTrigger><SelectContent><SelectItem value="pvc">PVC</SelectItem><SelectItem value="polipropileno">Polipropileno (termofusión)</SelectItem><SelectItem value="plomo">Plomo</SelectItem><SelectItem value="hierro">Hierro fundido</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
                             </div>
                              <div>
                                 <Label htmlFor="carpentry">Carpintería</Label>
-                                <Input name="carpentry" id="carpentry" placeholder="Ej: Aluminio, madera..." />
+                                <Select name="carpentry"><SelectTrigger><SelectValue placeholder="Tipo de carpintería" /></SelectTrigger><SelectContent><SelectItem value="aluminio">Aluminio</SelectItem><SelectItem value="madera">Madera</SelectItem><SelectItem value="chapa">Chapa</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
                             </div>
                         </CardContent>
                     </Card>
