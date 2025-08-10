@@ -89,12 +89,6 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                       <span className="inline md:hidden">Agregar</span>
                   </Button>
                 </Link>
-                <form action={logout}>
-                    <Button type="submit" variant="secondary" size="icon" className="h-9 w-9">
-                        <LogOut className="h-4 w-4" />
-                        <span className="sr-only">Salir</span>
-                    </Button>
-                </form>
             </div>
         </header>
 
