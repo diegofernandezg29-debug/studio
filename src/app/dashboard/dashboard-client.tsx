@@ -34,6 +34,19 @@ const propertyTypeIcons: { [key in Property['type']]: React.ReactElement } = {
   Tinglado: <Tent className="h-4 w-4" />,
 };
 
+const propertyTypeTranslations: { [key in Property['type'] | 'All']: string } = {
+    All: 'Todas las propiedades',
+    House: 'Casa',
+    Apartment: 'Departamento',
+    Lot: 'Lote',
+    Duplex: 'Dúplex',
+    Office: 'Oficina',
+    Finca: 'Finca',
+    Galpon: 'Galpón',
+    Tinglado: 'Tinglado',
+};
+
+
 export function DashboardClient({ initialProperties }: { initialProperties: Property[] }) {
   const [properties, setProperties] = React.useState<Property[]>(initialProperties);
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(null);
@@ -106,10 +119,10 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                                 <SelectValue placeholder="Filtrar por tipo..." />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="All">Todas las propiedades</SelectItem>
+                                <SelectItem value="All">{propertyTypeTranslations['All']}</SelectItem>
                                 <Separator />
                                 {Object.keys(propertyTypeIcons).map(type => (
-                                    <SelectItem key={type} value={type}>{type}</SelectItem>
+                                    <SelectItem key={type} value={type}>{propertyTypeTranslations[type as Property['type']]}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
@@ -137,7 +150,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                                 >
                                     <div className="flex items-center gap-2 text-muted-foreground">
                                         {React.cloneElement(propertyTypeIcons[type as Property['type']], { className: "h-4 w-4"})}
-                                        <span>{type}</span>
+                                        <span>{propertyTypeTranslations[type as Property['type']]}</span>
                                     </div>
                                     <span className="font-semibold">{count}</span>
                                 </motion.div>
