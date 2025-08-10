@@ -8,7 +8,6 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
 
 import type { Property } from "@/types";
-import { logout } from "../login/actions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Logo } from "@/components/icons";
