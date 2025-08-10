@@ -153,10 +153,16 @@ export default function AddPropertyPage() {
                             <div>
                                 <Label>Servicios Disponibles</Label>
                                 <div className="grid grid-cols-2 gap-4 pt-2">
-                                    {Object.keys(services).map((service) => (
-                                        <div key={service} className="flex items-center space-x-2">
-                                            <Checkbox id={service} name={`service_${service}`} checked={services[service as keyof typeof services]} onCheckedChange={() => handleServiceChange(service as keyof typeof services)} />
-                                            <Label htmlFor={service} className="capitalize font-normal">{service}</Label>
+                                    {Object.entries({
+                                        agua: "Agua",
+                                        electricidad: "Electricidad",
+                                        gas: "Gas",
+                                        cloacas: "Cloacas",
+                                        internet: "Internet",
+                                    }).map(([key, label]) => (
+                                        <div key={key} className="flex items-center space-x-2">
+                                            <Checkbox id={key} name={`service_${key}`} checked={services[key as keyof typeof services]} onCheckedChange={() => handleServiceChange(key as keyof typeof services)} />
+                                            <Label htmlFor={key} className="capitalize font-normal">{label}</Label>
                                         </div>
                                     ))}
                                 </div>
@@ -304,3 +310,4 @@ export default function AddPropertyPage() {
     </div>
   );
 }
+    

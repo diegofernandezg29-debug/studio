@@ -90,7 +90,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                  <Alert className="border-primary/50 bg-primary/10">
                     <AlertTitle className="font-semibold text-primary">¡Bienvenidos, colegas!</AlertTitle>
                     <AlertDescription className="text-foreground/80">
-                        Esta plataforma es una herramienta colaborativa para todos. Su valor crece con cada propiedad que sumamos. Al aportar nuestros datos de cierre, creamos una base sólida y unificada que nos permitirá realizar tasaciones más precisas, defender nuestros honorarios y diferenciarnos con profesionalismo.
+                         Esta plataforma es una herramienta colaborativa para todos. Su valor crece con cada propiedad que sumamos. Al aportar nuestros datos de cierre, creamos una base sólida y unificada que nos permitirá realizar tasaciones más precisas, defender nuestros honorarios y diferenciarnos con profesionalismo.
                     </AlertDescription>
                 </Alert>
                 
@@ -148,11 +148,11 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             </div>
 
             {/* --- Map --- */}
-            <div className="relative overflow-hidden p-0 m-0">
+            <div className="relative h-full w-full bg-background overflow-hidden p-4">
                 <MapComponent
-                properties={filteredProperties}
-                selectedPropertyId={selectedPropertyId}
-                onSelectProperty={setSelectedPropertyId}
+                    properties={filteredProperties}
+                    selectedPropertyId={selectedPropertyId}
+                    onSelectProperty={setSelectedPropertyId}
                 />
             </div>
         </main>
@@ -188,3 +188,4 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
     </div>
   );
 }
+    
