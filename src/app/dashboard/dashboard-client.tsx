@@ -48,8 +48,8 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                 </form>
             </div>
         </header>
-        <main className="overflow-hidden">
-          <div className="h-full w-full">
+        <main className="overflow-hidden p-4 md:p-6 lg:p-8">
+          <div className="h-full w-full rounded-lg shadow-lg overflow-hidden">
             <MapComponent
               properties={properties}
               selectedPropertyId={selectedPropertyId}
