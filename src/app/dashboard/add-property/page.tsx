@@ -38,7 +38,7 @@ export default function AddPropertyPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
-       <header className="sticky top-0 z-10 flex h-16 items-center justify-start border-b bg-primary px-4 md:px-6">
+       <header className="sticky top-0 z-30 flex h-16 items-center justify-start border-b bg-primary px-4 md:px-6">
             <Link href="/dashboard" passHref>
                 <Button variant="secondary">
                     <ArrowLeft className="mr-2 h-4 w-4" />
@@ -46,7 +46,7 @@ export default function AddPropertyPage() {
                 </Button>
             </Link>
         </header>
-      <main className="flex-1 p-4 md:p-8 lg:p-12">
+      <main className="flex-1 p-4 md:p-8 lg:p-12 overflow-y-auto">
         <form action={formAction}>
             <div className="mx-auto grid max-w-5xl gap-8">
                 <div>
@@ -116,7 +116,7 @@ export default function AddPropertyPage() {
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardHeader><CardTitle>Características Constructivas</CardTitle></CardHeader>
+                        <CardHeader><CardTitle>Características Constructivas</CardTitle></Header>
                         <CardContent className="space-y-4">
                             <div>
                                 <Label htmlFor="flooring">Pisos</Label>
