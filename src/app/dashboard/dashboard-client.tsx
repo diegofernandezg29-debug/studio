@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -84,7 +85,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             </div>
         </header>
 
-        <main className="relative grid flex-1 grid-cols-1 md:grid-cols-[380px_1fr] lg:grid-cols-[420px_1fr] overflow-hidden">
+        <main className="grid flex-1 grid-cols-1 md:grid-cols-[380px_1fr] lg:grid-cols-[420px_1fr] overflow-hidden">
             {/* --- Sidebar --- */}
             <div className="flex flex-col gap-4 border-r bg-muted/40 p-4 overflow-y-auto">
                  <Alert className="border-primary/50 bg-primary/10">
@@ -188,4 +189,3 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
     </div>
   );
 }
-    
