@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { Plus, LogOut, Mail, MapPin, Phone, MessageSquare, Facebook, Instagram, Building, Home, LandPlot, Building2, Briefcase, Tractor, Warehouse, Tent } from "lucide-react";
+import { Plus, Building, Home, LandPlot, Building2, Briefcase, Tractor, Warehouse, Tent, Mail, MapPin, Phone, MessageSquare, Facebook, Instagram } from "lucide-react";
 import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -12,10 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Logo } from "@/components/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
-import { Label } from "@/components/ui/label";
 
 const MapComponent = dynamic(() => import("./map-component"), {
   ssr: false,
@@ -33,8 +31,7 @@ const propertyTypeIcons: { [key in Property['type']]: React.ReactElement } = {
   Tinglado: <Tent className="h-4 w-4" />,
 };
 
-const propertyTypeTranslations: { [key in Property['type'] | 'All']: string } = {
-    All: 'Todas las propiedades',
+const propertyTypeTranslations: { [key in Property['type']]: string } = {
     House: 'Casa',
     Apartment: 'Departamento',
     Lot: 'Lote',
@@ -49,14 +46,6 @@ const propertyTypeTranslations: { [key in Property['type'] | 'All']: string } = 
 export function DashboardClient({ initialProperties }: { initialProperties: Property[] }) {
   const [properties, setProperties] = React.useState<Property[]>(initialProperties);
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(null);
-  const [filterType, setFilterType] = React.useState<Property['type'] | 'All'>('All');
-
-  const filteredProperties = React.useMemo(() => {
-    if (filterType === 'All') {
-      return properties;
-    }
-    return properties.filter(p => p.type === filterType);
-  }, [properties, filterType]);
 
   const propertyCounts = React.useMemo(() => {
     return properties.reduce((acc, property) => {
@@ -102,27 +91,6 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                 </Alert>
                 
                 <Card>
-                    <CardHeader>
-                         <CardTitle>Filtros de Búsqueda</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <Label>Tipo de Propiedad</Label>
-                        <Select value={filterType} onValueChange={(value) => setFilterType(value as any)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Filtrar por tipo..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="All">{propertyTypeTranslations['All']}</SelectItem>
-                                <Separator />
-                                {Object.keys(propertyTypeIcons).map(type => (
-                                    <SelectItem key={type} value={type}>{propertyTypeTranslations[type as Property['type']]}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </CardContent>
-                </Card>
-
-                <Card>
                     <CardHeader className="pb-2">
                         <CardTitle>Estadísticas</CardTitle>
                     </CardHeader>
@@ -157,7 +125,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             {/* --- Map --- */}
             <div className="relative h-full w-full bg-background overflow-hidden">
                 <MapComponent
-                    properties={filteredProperties}
+                    properties={properties}
                     selectedPropertyId={selectedPropertyId}
                     onSelectProperty={setSelectedPropertyId}
                 />
