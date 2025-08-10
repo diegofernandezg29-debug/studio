@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 
 // IMPORTANT: This is a simple, non-secure password for demonstration purposes.
 // In a real-world application, use a robust authentication system (e.g., Clerk, NextAuth, Lucia).
-const APP_PASSWORD = 'password123'
+const APP_PASSWORD = '123'
 
 export async function login(prevState: { error: string } | undefined, formData: FormData) {
   const password = formData.get('password')

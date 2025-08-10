@@ -51,7 +51,7 @@ export default function LoginPage() {
         </CardContent>
       </Card>
       <p className="text-center text-sm text-muted-foreground mt-4 max-w-xs">
-        Esto es una demo. Usar contraseña: <br/><span className="font-mono font-semibold tracking-wider">password123</span>
+        Esto es una demo. Usar contraseña: <br/><span className="font-mono font-semibold tracking-wider">123</span>
       </p>
     </main>
   );
