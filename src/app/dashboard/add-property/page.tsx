@@ -34,36 +34,21 @@ const LocationPickerMap = dynamic(() => import('./location-picker-map'), {
   loading: () => <Skeleton className="h-[400px] w-full rounded-lg" />,
 });
 
-// Type for state of dynamic "other" fields
-type OtherFieldsState = {
-    flooring: string;
-    roof: string;
-    plumbing_water: string;
-    plumbing_gas: string;
-    plumbing_sewer: string;
-    plumbing_electrical: string;
-    carpentry: string;
-    construction_type: string;
-};
-
 export default function AddPropertyPage() {
     const [state, formAction] = useActionState(addProperty, { success: false, error: null });
     const [location, setLocation] = React.useState({ lat: -31.5375, lng: -68.5244 });
     const [propertyType, setPropertyType] = React.useState('');
 
-    // State for services checkboxes
     const [services, setServices] = React.useState({
-        water: false,
-        electricity: false,
+        agua: false,
+        electricidad: false,
         gas: false,
-        sewer: false,
+        cloacas: false,
         internet: false,
     });
 
-    // State for dynamic "other" text inputs
     const [showOther, setShowOther] = React.useState<Record<string, boolean>>({});
     
-    // State for garage
     const [hasGarage, setHasGarage] = React.useState(false);
 
     const handleSelectChange = (name: string, value: string) => {
@@ -212,7 +197,7 @@ export default function AddPropertyPage() {
                              {showOther.roof && <Input name="other_roof" placeholder="Especificar otro techo" className="mt-2" />}
                         </div>
                         
-                        {services.water && (
+                        {services.agua && (
                             <div>
                                 <Label htmlFor="plumbing_water">Cañerías de Agua</Label>
                                 <Select name="plumbing_water" onValueChange={(value) => handleSelectChange('plumbing_water', value)}><SelectTrigger><SelectValue placeholder="Tipo de cañería de agua" /></SelectTrigger><SelectContent><SelectItem value="termofusion">Polipropileno (Termofusión)</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="plomo">Plomo</SelectItem><SelectItem value="hierro">Hierro galvanizado</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
@@ -226,14 +211,14 @@ export default function AddPropertyPage() {
                                 {showOther.plumbing_gas && <Input name="other_plumbing_gas" placeholder="Especificar otra cañería" className="mt-2" />}
                             </div>
                         )}
-                         {services.sewer && (
+                         {services.cloacas && (
                              <div>
                                 <Label htmlFor="plumbing_sewer">Cañerías de Cloaca</Label>
                                 <Select name="plumbing_sewer" onValueChange={(value) => handleSelectChange('plumbing_sewer', value)}><SelectTrigger><SelectValue placeholder="Tipo de cañería cloacal" /></SelectTrigger><SelectContent><SelectItem value="pvc">PVC</SelectItem><SelectItem value="hierro">Hierro fundido</SelectItem><SelectItem value="concreto">Hormigón</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>
                                 {showOther.plumbing_sewer && <Input name="other_plumbing_sewer" placeholder="Especificar otra cañería" className="mt-2" />}
                             </div>
                         )}
-                         {services.electricity && (
+                         {services.electricidad && (
                             <div>
                                 <Label htmlFor="plumbing_electrical">Cableado Eléctrico</Label>
                                 <Select name="plumbing_electrical" onValueChange={(value) => handleSelectChange('plumbing_electrical', value)}><SelectTrigger><SelectValue placeholder="Tipo de cableado" /></SelectTrigger><SelectContent><SelectItem value="tela">Tela</SelectItem><SelectItem value="pvc">PVC</SelectItem><SelectItem value="libre_halogeno">Libre de halógeno</SelectItem><SelectItem value="otro">Otro</SelectItem></SelectContent></Select>

@@ -148,7 +148,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
             </div>
 
             {/* --- Map --- */}
-            <div className="overflow-hidden p-0 m-0 relative">
+            <div className="relative overflow-hidden p-0 m-0">
                 <MapComponent
                 properties={filteredProperties}
                 selectedPropertyId={selectedPropertyId}
