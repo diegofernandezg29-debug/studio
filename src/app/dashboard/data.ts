@@ -58,7 +58,7 @@ function generateRandomSanJuanProperties(count: number): Property[] {
   return properties;
 }
 
-let properties: Property[] = [];
+let properties: Property[] = generateRandomSanJuanProperties(20);
 
 export function getProperties(): Property[] {
   return properties;
