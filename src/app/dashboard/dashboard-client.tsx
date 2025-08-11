@@ -22,7 +22,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 const MapComponent = dynamic(() => import("./map-component"), {
   ssr: false,
-  loading: () => <Skeleton className="h-full w-full rounded-lg" />,
+  loading: () => <Skeleton className="h-[600px] w-full rounded-lg" />,
 });
 
 const propertyTypeIcons: { [key in Property['type']]: React.ReactElement } = {
@@ -96,7 +96,7 @@ export function DashboardClient({
 
 
   return (
-    <div className="grid min-h-screen w-full grid-rows-[auto_1fr_auto] bg-background text-foreground">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40 text-foreground">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
             <div className="flex items-center gap-3">
                 <div className="bg-white p-1 rounded-sm flex items-center justify-center">
@@ -118,58 +118,57 @@ export function DashboardClient({
             </div>
         </header>
 
-        <main className="grid flex-1 grid-cols-1 md:grid-cols-[380px_1fr] lg:grid-cols-[420px_1fr] overflow-hidden">
-            {/* --- Sidebar --- */}
-            <div className="flex flex-col gap-4 border-r bg-muted/40 p-4 overflow-y-auto">
-                 <Alert className="border-primary/50 bg-primary/10">
-                    <AlertTitle className="font-semibold text-primary">¡Bienvenidos, colegas!</AlertTitle>
-                    <AlertDescription className="text-foreground/80">
-                         Esta plataforma es una herramienta colaborativa para todos. Su valor crece con cada propiedad que sumamos. Al aportar nuestros datos de cierre, creamos una base sólida y unificada que nos permitirá realizar tasaciones más precisas, defender nuestros honorarios y diferenciarnos con profesionalismo.
-                    </AlertDescription>
-                </Alert>
+        <main className="flex-1 p-4 md:p-8">
+            <div className="mx-auto grid w-full max-w-7xl gap-6">
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    <Alert className="border-primary/50 bg-primary/10 lg:col-span-2">
+                        <AlertTitle className="font-semibold text-primary">¡Bienvenidos, colegas!</AlertTitle>
+                        <AlertDescription className="text-foreground/80">
+                            Esta plataforma es una herramienta colaborativa para todos. Su valor crece con cada propiedad que sumamos. Al aportar nuestros datos de cierre, creamos una base sólida y unificada que nos permitirá realizar tasaciones más precisas, defender nuestros honorarios y diferenciarnos con profesionalismo.
+                        </AlertDescription>
+                    </Alert>
+                    
+                    <Card>
+                        <CardHeader className="pb-2">
+                            <CardTitle>Estadísticas Generales</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{properties.length}</div>
+                            <p className="text-xs text-muted-foreground">Propiedades cargadas en total</p>
+                            <Separator className="my-4" />
+                            <div className="grid gap-2 text-sm">
+                                <AnimatePresence>
+                                {sortedPropertyCounts.map(([type, count]) => (
+                                    <motion.div 
+                                        key={type}
+                                        layout
+                                        initial={{ opacity: 0, y: -10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                        className="flex items-center justify-between"
+                                    >
+                                        <div className="flex items-center gap-2 text-muted-foreground">
+                                            {React.cloneElement(propertyTypeIcons[type as Property['type']], { className: "h-4 w-4"})}
+                                            <span>{propertyTypeTranslations[type as Property['type']]}</span>
+                                        </div>
+                                        <span className="font-semibold">{count}</span>
+                                    </motion.div>
+                                ))}
+                                </AnimatePresence>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
                 
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle>Estadísticas Generales</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{properties.length}</div>
-                        <p className="text-xs text-muted-foreground">Propiedades cargadas en total</p>
-                         <Separator className="my-4" />
-                         <div className="grid gap-2 text-sm">
-                            <AnimatePresence>
-                             {sortedPropertyCounts.map(([type, count]) => (
-                                <motion.div 
-                                    key={type}
-                                    layout
-                                    initial={{ opacity: 0, y: -10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, x: -20 }}
-                                    className="flex items-center justify-between"
-                                >
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                        {React.cloneElement(propertyTypeIcons[type as Property['type']], { className: "h-4 w-4"})}
-                                        <span>{propertyTypeTranslations[type as Property['type']]}</span>
-                                    </div>
-                                    <span className="font-semibold">{count}</span>
-                                </motion.div>
-                             ))}
-                             </AnimatePresence>
-                         </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* --- Map and Activity --- */}
-            <div className="relative h-full w-full bg-background overflow-hidden flex flex-col">
-                <div className="flex-grow">
+                <div className="h-[600px] w-full rounded-lg shadow-lg overflow-hidden border">
                     <MapComponent
                         properties={properties}
                         selectedPropertyId={selectedPropertyId}
                         onSelectProperty={setSelectedPropertyId}
                     />
                 </div>
-                 <div className="shrink-0 p-4 grid gap-4 md:grid-cols-2">
+
+                <div className="grid gap-6 md:grid-cols-2">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
                             <CardTitle className="text-base font-medium">Actividad Reciente</CardTitle>
@@ -179,7 +178,7 @@ export function DashboardClient({
                             {recentActivity.map(prop => (
                                 <div key={prop.id} className="flex items-center">
                                     <div className="p-2 bg-primary/10 rounded-full mr-3">
-                                       {React.cloneElement(propertyTypeIcons[prop.type], { className: "h-5 w-5 text-primary"})}
+                                    {React.cloneElement(propertyTypeIcons[prop.type], { className: "h-5 w-5 text-primary"})}
                                     </div>
                                     <div className="text-sm">
                                         <p><span className="font-semibold">{inmobiliariaMap[prop.inmobiliariaId]?.nombre || 'Inmobiliaria'}</span> cargó un/a {propertyTypeTranslations[prop.type].toLowerCase()}</p>
@@ -191,7 +190,7 @@ export function DashboardClient({
                             ))}
                         </CardContent>
                     </Card>
-                     <Card>
+                    <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
                             <CardTitle className="text-base font-medium">Top 15 Colaboradores</CardTitle>
                             <Award className="h-4 w-4 text-muted-foreground" />
