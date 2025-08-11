@@ -61,8 +61,8 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
     <div className="grid min-h-screen w-full grid-rows-[auto_1fr_auto] bg-background text-foreground">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
             <div className="flex items-center gap-3">
-                <div className="bg-white p-1 rounded-sm">
-                    <Logo className="h-8 w-8 text-primary" />
+                <div className="bg-white p-1 rounded-sm flex items-center justify-center">
+                    <Logo className="h-8 w-8" />
                 </div>
                 <div className="flex flex-col">
                     <h1 className="text-lg font-semibold md:text-xl">Tasador CPCISJ</h1>
