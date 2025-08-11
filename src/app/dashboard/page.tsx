@@ -4,8 +4,8 @@ import { DashboardClient } from './dashboard-client';
 
 export const dynamic = 'force-dynamic';
 
-export default function DashboardPage() {
-  const properties = getProperties();
-  const inmobiliarias = getInmobiliarias();
+export default async function DashboardPage() {
+  const properties = await getProperties();
+  const inmobiliarias = await getInmobiliarias();
   return <DashboardClient initialProperties={properties} initialInmobiliarias={inmobiliarias} />;
 }

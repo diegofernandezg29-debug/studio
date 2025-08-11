@@ -22,6 +22,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
+import type { Inmobiliaria } from "@/types";
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -37,14 +38,20 @@ const LocationPickerMap = dynamic(() => import('./location-picker-map'), {
   loading: () => <Skeleton className="h-[400px] w-full rounded-lg" />,
 });
 
-// We fetch the initial data outside of the component.
-const initialInmobiliarias = getInmobiliarias();
-
 export default function AddPropertyPage() {
     const [state, formAction] = useActionState(addProperty, { success: false, error: null });
+    const [initialInmobiliarias, setInitialInmobiliarias] = React.useState<Inmobiliaria[]>([]);
     const [location, setLocation] = React.useState({ lat: -31.5375, lng: -68.5244 });
     const [propertyType, setPropertyType] = React.useState('');
     const [inmobiliariaId, setInmobiliariaId] = React.useState('');
+
+    React.useEffect(() => {
+        async function loadInmobiliarias() {
+            const data = await getInmobiliarias();
+            setInitialInmobiliarias(data);
+        }
+        loadInmobiliarias();
+    }, []);
 
 
     const [services, setServices] = React.useState({

@@ -42,7 +42,7 @@ export async function addProperty(prevState: any, formData: FormData) {
   // This is a simplified version. In a real app you would save all the form fields.
   const newProperty: Omit<Property, 'id' | 'createdAt'> = validationResult.data;
   
-  dbAddProperty(newProperty);
+  await dbAddProperty(newProperty);
   
   revalidatePath('/dashboard');
   redirect('/dashboard');
@@ -62,7 +62,7 @@ export async function addInmobiliaria(data: Omit<Inmobiliaria, 'id'>) {
         return { success: false, error: validationResult.error.flatten().fieldErrors };
     }
     
-    const newInmobiliaria = dbAddInmobiliaria(validationResult.data);
+    const newInmobiliaria = await dbAddInmobiliaria(validationResult.data);
     
     revalidatePath('/dashboard/add-property');
 
