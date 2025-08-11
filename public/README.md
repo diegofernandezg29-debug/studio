@@ -1,0 +1,1 @@
+Por favor, sube tu archivo logo.png a esta carpeta. Reemplaza este archivo README.md si lo deseas.
