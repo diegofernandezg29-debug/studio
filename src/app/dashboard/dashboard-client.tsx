@@ -96,8 +96,8 @@ export function DashboardClient({
 
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-muted/40 text-foreground">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
+    <div className="relative z-0 flex min-h-screen w-full flex-col bg-muted/40 text-foreground">
+        <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-primary px-4 text-primary-foreground md:px-6 shrink-0">
             <div className="flex items-center gap-3">
                 <div className="bg-white p-1 rounded-sm flex items-center justify-center">
                     <Logo className="h-8 w-8" />
