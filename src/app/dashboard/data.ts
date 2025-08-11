@@ -1,9 +1,11 @@
 import type { Property } from '@/types';
+import { getInmobiliarias } from './inmobiliarias/data';
 
 function generateRandomSanJuanProperties(count: number): Property[] {
   const properties: Property[] = [];
   const center = { lat: -31.5375, lng: -68.5244 }; // Plaza 25 de Mayo, San Juan
   const propertyTypes: Property['type'][] = ['House', 'Apartment', 'Lot', 'Office', 'Duplex', 'Finca', 'Galpon', 'Tinglado'];
+  const inmobiliarias = getInmobiliarias();
 
   for (let i = 0; i < count; i++) {
     const type = propertyTypes[Math.floor(Math.random() * propertyTypes.length)];
@@ -53,9 +55,11 @@ function generateRandomSanJuanProperties(count: number): Property[] {
       area: Math.round(area),
       age: Math.round(age),
       price: Math.round(price / 1000) * 1000, // Round to nearest 1000
+      inmobiliariaId: inmobiliarias[Math.floor(Math.random() * inmobiliarias.length)].id,
+      createdAt: new Date(Date.now() - Math.floor(Math.random() * 1000 * 60 * 60 * 24 * 7)), // Randomly within the last week
     });
   }
-  return properties;
+  return properties.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 let properties: Property[] = generateRandomSanJuanProperties(20);
@@ -64,9 +68,10 @@ export function getProperties(): Property[] {
   return properties;
 }
 
-export function addProperty(propertyData: Omit<Property, 'id'>): Property {
+export function addProperty(propertyData: Omit<Property, 'id' | 'createdAt'>): Property {
   const newProperty: Property = {
     id: (properties.length + 1).toString(),
+    createdAt: new Date(),
     ...propertyData
   };
   properties.unshift(newProperty); // Add to the beginning of the array

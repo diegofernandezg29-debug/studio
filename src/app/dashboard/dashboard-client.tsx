@@ -3,17 +3,22 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { Plus, Building, Home, LandPlot, Building2, Briefcase, Tractor, Warehouse, Tent, Mail, MapPin, Phone, MessageSquare, Facebook, Instagram } from "lucide-react";
+import { Plus, Building, Home, LandPlot, Building2, Briefcase, Tractor, Warehouse, Tent, Mail, MapPin, Phone, MessageSquare, Facebook, Instagram, Award, History } from "lucide-react";
 import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-import type { Property } from "@/types";
+
+import type { Property, Inmobiliaria } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Logo } from "@/components/icons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 const MapComponent = dynamic(() => import("./map-component"), {
   ssr: false,
@@ -43,9 +48,23 @@ const propertyTypeTranslations: { [key in Property['type']]: string } = {
 };
 
 
-export function DashboardClient({ initialProperties }: { initialProperties: Property[] }) {
+export function DashboardClient({ 
+    initialProperties, 
+    initialInmobiliarias 
+}: { 
+    initialProperties: Property[], 
+    initialInmobiliarias: Inmobiliaria[] 
+}) {
   const [properties, setProperties] = React.useState<Property[]>(initialProperties);
+  const [inmobiliarias, setInmobiliarias] = React.useState<Inmobiliaria[]>(initialInmobiliarias);
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(null);
+
+  const inmobiliariaMap = React.useMemo(() => {
+    return inmobiliarias.reduce((acc, item) => {
+        acc[item.id] = item;
+        return acc;
+    }, {} as Record<string, Inmobiliaria>);
+  }, [inmobiliarias]);
 
   const propertyCounts = React.useMemo(() => {
     return properties.reduce((acc, property) => {
@@ -55,6 +74,25 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
   }, [properties]);
   
   const sortedPropertyCounts = Object.entries(propertyCounts).sort((a, b) => b[1] - a[1]);
+
+  const topContributors = React.useMemo(() => {
+      const contributions = properties.reduce((acc, property) => {
+          acc[property.inmobiliariaId] = (acc[property.inmobiliariaId] || 0) + 1;
+          return acc;
+      }, {} as Record<string, number>);
+
+      return Object.entries(contributions)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 15)
+        .map(([id, count]) => ({
+            inmobiliaria: inmobiliariaMap[id],
+            count
+        }));
+  }, [properties, inmobiliariaMap]);
+  
+  const recentActivity = React.useMemo(() => {
+      return properties.slice(0, 5);
+  }, [properties]);
 
 
   return (
@@ -92,7 +130,7 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                 
                 <Card>
                     <CardHeader className="pb-2">
-                        <CardTitle>Estadísticas</CardTitle>
+                        <CardTitle>Estadísticas Generales</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{properties.length}</div>
@@ -122,13 +160,56 @@ export function DashboardClient({ initialProperties }: { initialProperties: Prop
                 </Card>
             </div>
 
-            {/* --- Map --- */}
-            <div className="relative h-full w-full bg-background overflow-hidden">
-                <MapComponent
-                    properties={properties}
-                    selectedPropertyId={selectedPropertyId}
-                    onSelectProperty={setSelectedPropertyId}
-                />
+            {/* --- Map and Activity --- */}
+            <div className="relative h-full w-full bg-background overflow-hidden flex flex-col">
+                <div className="flex-grow">
+                    <MapComponent
+                        properties={properties}
+                        selectedPropertyId={selectedPropertyId}
+                        onSelectProperty={setSelectedPropertyId}
+                    />
+                </div>
+                 <div className="shrink-0 p-4 grid gap-4 md:grid-cols-2">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-base font-medium">Actividad Reciente</CardTitle>
+                            <History className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {recentActivity.map(prop => (
+                                <div key={prop.id} className="flex items-center">
+                                    <div className="p-2 bg-primary/10 rounded-full mr-3">
+                                       {React.cloneElement(propertyTypeIcons[prop.type], { className: "h-5 w-5 text-primary"})}
+                                    </div>
+                                    <div className="text-sm">
+                                        <p><span className="font-semibold">{inmobiliariaMap[prop.inmobiliariaId]?.nombre || 'Inmobiliaria'}</span> cargó un/a {propertyTypeTranslations[prop.type].toLowerCase()}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {formatDistanceToNow(new Date(prop.createdAt), { addSuffix: true, locale: es })}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-base font-medium">Top 15 Colaboradores</CardTitle>
+                            <Award className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <ScrollArea className="h-[200px]">
+                                <ol className="space-y-2 list-decimal list-inside">
+                                    {topContributors.map(({ inmobiliaria, count }, index) => (
+                                        <li key={inmobiliaria?.id || index} className="text-sm">
+                                            <span className="font-medium">{inmobiliaria?.nombre || 'Inmobiliaria Desconocida'}</span>
+                                            <span className="text-muted-foreground"> ({count} {count > 1 ? 'propiedades' : 'propiedad'})</span>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </ScrollArea>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </main>
        

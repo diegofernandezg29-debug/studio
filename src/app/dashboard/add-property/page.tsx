@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { addProperty } from "../actions";
+import { getInmobiliarias } from "../inmobiliarias/data";
+import { InmobiliariaCombobox } from "./inmobiliaria-combobox";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -35,10 +37,15 @@ const LocationPickerMap = dynamic(() => import('./location-picker-map'), {
   loading: () => <Skeleton className="h-[400px] w-full rounded-lg" />,
 });
 
+// We fetch the initial data outside of the component.
+const initialInmobiliarias = getInmobiliarias();
+
 export default function AddPropertyPage() {
     const [state, formAction] = useActionState(addProperty, { success: false, error: null });
     const [location, setLocation] = React.useState({ lat: -31.5375, lng: -68.5244 });
     const [propertyType, setPropertyType] = React.useState('');
+    const [inmobiliariaId, setInmobiliariaId] = React.useState('');
+
 
     const [services, setServices] = React.useState({
         agua: false,
@@ -89,6 +96,23 @@ export default function AddPropertyPage() {
                         </CardHeader>
                     </Card>
                 </div>
+
+                {/* Inmobiliaria Section */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Inmobiliaria Responsable *</CardTitle>
+                        <CardDescription>Seleccione la inmobiliaria que carga la propiedad o cree una nueva si no está en la lista.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <InmobiliariaCombobox 
+                            initialInmobiliarias={initialInmobiliarias} 
+                            value={inmobiliariaId} 
+                            onChange={setInmobiliariaId}
+                        />
+                        <input type="hidden" name="inmobiliariaId" value={inmobiliariaId} />
+                         {(state?.error as any)?.inmobiliariaId && <p className="text-destructive text-xs mt-1">{(state?.error as any)?.inmobiliariaId[0]}</p>}
+                    </CardContent>
+                </Card>
 
                 {/* Location Section */}
                 <Card>

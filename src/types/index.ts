@@ -1,3 +1,11 @@
+export type Inmobiliaria = {
+  id: string;
+  nombre: string;
+  nombreRealtor: string;
+  direccion: string;
+  telefono: string;
+};
+
 export type Property = {
   id: string;
   location: {
@@ -8,4 +16,6 @@ export type Property = {
   area: number; // in square meters
   age: number; // in years
   price: number; // in USD
+  inmobiliariaId: string;
+  createdAt: Date;
 };
